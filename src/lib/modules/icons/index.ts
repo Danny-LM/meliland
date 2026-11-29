@@ -1,2 +1,3 @@
 export type { IconDefinition } from './types';
-export { ICONS, getIcon } from './registry';
+export { ICONS, ICON_IDS, getIcon, hasIcon } from './registry';
+export { scopeIconIds } from './scope';
