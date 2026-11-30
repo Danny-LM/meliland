@@ -1,212 +1,76 @@
-import { getPaletteColors } from '../config/palettes';
 import type { RenderFramePayload, ViewportMetrics } from '../types/render';
+import { GridLayer } from './GridLayer';
+import { ParticlePainter } from './ParticlePainter';
+import { Viewport, type SafeInsets } from './Viewport';
 
 export interface CanvasRendererOptions {
 	maxDpr?: number;
-	computeCellSize?: (width: number, height: number, particleSize: number) => number;
 	onResize?: (metrics: ViewportMetrics) => void;
 }
 
-function defaultCellSize(width: number, _height: number, particleSize: number): number {
-	if (width < 600) {
-		return Math.max(2, Math.min(particleSize, 2.5));
-	}
-	return Math.max(2, particleSize);
-}
-
 export class CanvasRenderer {
-	private canvas: HTMLCanvasElement;
-	private ctx: CanvasRenderingContext2D;
-	private maxDpr: number;
-	private computeCellSize: (width: number, height: number, particleSize: number) => number;
-	private onResizeCallback?: (metrics: ViewportMetrics) => void;
+	private readonly ctx: CanvasRenderingContext2D;
+	private readonly viewport: Viewport;
+	private readonly gridLayers: GridLayer[] = [];
+	private readonly particles = new ParticlePainter();
 
-	private width = 0;
-	private height = 0;
-	private dpr = 1;
-	private cellSize = 3;
-	private activeParticleSize = 3;
-	private resizeObserver: ResizeObserver | null = null;
-	private windowResizeBound = false;
-
-	constructor(canvas: HTMLCanvasElement, options: CanvasRendererOptions = {}) {
+	constructor(
+		private readonly canvas: HTMLCanvasElement,
+		options: CanvasRendererOptions = {}
+	) {
 		const context = canvas.getContext('2d');
-		if (!context) {
-			throw new Error('[sand-text] Could not initialize 2D canvas context.');
-		}
+		if (!context) throw new Error('[sand-text] Could not initialize 2D canvas context.');
 
-		this.canvas = canvas;
 		this.ctx = context;
-		this.maxDpr = options.maxDpr ?? 2;
-		this.computeCellSize = options.computeCellSize ?? defaultCellSize;
-		this.onResizeCallback = options.onResize;
-
-		this.resize(this.activeParticleSize, false);
-		this.attachResizeListeners();
+		this.viewport = new Viewport(canvas, {
+			maxDpr: options.maxDpr ?? 2,
+			onChange: (metrics) => {
+				this.gridLayers.forEach((layer) => layer.invalidate());
+				options.onResize?.(metrics);
+			}
+		});
 	}
 
 	public getMetrics(): ViewportMetrics {
-		return {
-			width: this.width,
-			height: this.height,
-			dpr: this.dpr,
-			cellSize: this.cellSize
-		};
+		return this.viewport.getMetrics();
 	}
 
-	public setParticleSizeHint(particleSize: number): boolean {
-		const nextCell = this.computeCellSize(this.width, this.height, particleSize);
-		this.activeParticleSize = particleSize;
-		if (nextCell !== this.cellSize && this.width > 0 && this.height > 0) {
-			this.cellSize = nextCell;
-			this.notifyResize();
-			return true;
-		}
-		return false;
+	public getSafeInsets(): SafeInsets {
+		return this.viewport.getSafeInsets();
 	}
 
-	public resize(particleSize = this.activeParticleSize, notify = true): ViewportMetrics {
-		this.activeParticleSize = particleSize;
+	public setPreferredParticleSize(size: number): void {
+		this.viewport.setPreferredParticleSize(size);
+	}
 
-		this.canvas.style.display = 'block';
-		this.canvas.style.width = '100%';
-		this.canvas.style.height = '100%';
+	public setQualityLevel(level: number): void {
+		this.viewport.setQualityLevel(level);
+	}
 
-		const parent = this.canvas.parentElement;
-		const rect = parent ? parent.getBoundingClientRect() : this.canvas.getBoundingClientRect();
-
-		const rawW = rect.width > 0 ? rect.width : window.innerWidth;
-		const rawH = rect.height > 0 ? rect.height : window.innerHeight;
-
-		const width = Math.max(1, Math.floor(rawW));
-		const height = Math.max(1, Math.floor(rawH));
-		const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, this.maxDpr));
-		const cellSize = this.computeCellSize(width, height, particleSize);
-
-		const changed =
-			width !== this.width ||
-			height !== this.height ||
-			dpr !== this.dpr ||
-			cellSize !== this.cellSize;
-
-		this.width = width;
-		this.height = height;
-		this.dpr = dpr;
-		this.cellSize = cellSize;
-
-		this.canvas.width = Math.round(width * dpr);
-		this.canvas.height = Math.round(height * dpr);
-
-		this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-		if (changed && notify) {
-			this.notifyResize();
-		}
-
-		return this.getMetrics();
+	public resize(notify = true): void {
+		this.viewport.refresh(notify);
 	}
 
 	public render(payload: RenderFramePayload): void {
-		this.setParticleSizeHint(payload.particleSize);
+		const { ctx } = this;
+		const { dpr, width, height } = this.viewport.getMetrics();
 
-		const { ctx, width, height } = this;
+		ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 		ctx.clearRect(0, 0, width, height);
+		ctx.imageSmoothingEnabled = false;
 
-		const colors = getPaletteColors(payload.paletteName);
-		const useFixed = payload.colorMode === 'fixed' && Boolean(payload.fixedColor);
-		const fixedColor = payload.fixedColor ?? colors[0] ?? '#ffffff';
-
-		const bucketKeys: string[] = useFixed ? [fixedColor] : [...colors];
-		const bucketIndexByColor = new Map<string, number>();
-		const paths: Path2D[] = [];
-
-		bucketKeys.forEach((color, idx) => {
-			bucketIndexByColor.set(color, idx);
-			paths.push(new Path2D());
+		payload.grids.forEach((grid, index) => {
+			let layer = this.gridLayers[index];
+			if (!layer) layer = this.gridLayers[index] = new GridLayer();
+			layer.draw(ctx, grid, payload.colors);
 		});
 
-		const getBucketIndex = (colorIndex?: number, explicitColor?: string): number => {
-			if (useFixed) return 0;
-
-			if (explicitColor) {
-				let idx = bucketIndexByColor.get(explicitColor);
-				if (idx === undefined) {
-					idx = paths.length;
-					bucketIndexByColor.set(explicitColor, idx);
-					paths.push(new Path2D());
-				}
-				return idx;
-			}
-
-			if (typeof colorIndex === 'number' && colorIndex >= 0 && colors.length > 0) {
-				return colorIndex % colors.length;
-			}
-
-			return 0;
-		};
-
-		if (payload.grids) {
-			for (const grid of payload.grids) {
-				const { cols, rows, cellSize, cells } = grid;
-				for (let row = 0; row < rows; row++) {
-					const rowOffset = row * cols;
-					const py = row * cellSize;
-					for (let col = 0; col < cols; col++) {
-						const val = cells[rowOffset + col];
-						if (val === 0) continue;
-						const paletteIdx = (val - 1) % colors.length;
-						const bucketIdx = getBucketIndex(paletteIdx);
-						paths[bucketIdx].rect(col * cellSize, py, cellSize, cellSize);
-					}
-				}
-			}
-		}
-
-		if (payload.particles) {
-			for (const p of payload.particles) {
-				const size = p.size ?? payload.particleSize;
-				const bucketIdx = getBucketIndex(p.colorIndex, p.color);
-				paths[bucketIdx].rect(p.x, p.y, size, size);
-			}
-		}
-
-		for (let i = 0; i < paths.length; i++) {
-			const fill = useFixed
-				? fixedColor
-				: (colors[i] ?? Array.from(bucketIndexByColor.keys())[i] ?? '#ffffff');
-			ctx.fillStyle = fill;
-			ctx.fill(paths[i]);
-		}
+		const size = Math.max(1, payload.particleSize);
+		this.particles.draw(ctx, payload.particles, payload.colors, size);
 	}
 
 	public destroy(): void {
-		if (this.resizeObserver) {
-			this.resizeObserver.disconnect();
-			this.resizeObserver = null;
-		}
-		if (this.windowResizeBound && typeof window !== 'undefined') {
-			window.removeEventListener('resize', this.handleWindowResize);
-			this.windowResizeBound = false;
-		}
-	}
-
-	private handleWindowResize = (): void => {
-		this.resize(this.activeParticleSize, true);
-	};
-
-	private attachResizeListeners(): void {
-		if (typeof ResizeObserver !== 'undefined') {
-			this.resizeObserver = new ResizeObserver(() => {
-				this.resize(this.activeParticleSize, true);
-			});
-			this.resizeObserver.observe(this.canvas);
-		} else if (typeof window !== 'undefined' && !this.windowResizeBound) {
-			window.addEventListener('resize', this.handleWindowResize);
-			this.windowResizeBound = true;
-		}
-	}
-
-	private notifyResize(): void {
-		this.onResizeCallback?.(this.getMetrics());
+		this.viewport.destroy();
+		this.gridLayers.length = 0;
 	}
 }

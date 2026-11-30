@@ -37,6 +37,7 @@ export interface AppearanceConfig {
 	fontWeight: number | string;
 	fontSize?: number;
 	textAlignment: TextAlignment;
+	verticalPosition: number;
 }
 
 export interface EngineSettings {
@@ -76,4 +77,9 @@ export interface FragmentOverride {
 export interface ResolvedFragmentConfig extends EngineSettings {
 	index: number;
 	text: string;
+}
+
+export interface GlobalConfigInput extends PartialEngineSettings {
+	syncMode?: SyncMode;
+	loop?: boolean;
 }

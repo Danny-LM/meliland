@@ -1,9 +1,8 @@
-export interface RenderableParticle {
-	x: number;
-	y: number;
-	colorIndex?: number;
-	color?: string;
-	size?: number;
+export interface ParticleBuffers {
+	x: Float32Array;
+	y: Float32Array;
+	color: Uint8Array;
+	count: number;
 }
 
 export interface RenderableGrid {
@@ -11,15 +10,16 @@ export interface RenderableGrid {
 	rows: number;
 	cellSize: number;
 	cells: Uint8Array;
+	version: number;
+	startIndex: number;
+	endIndex: number;
 }
 
 export interface RenderFramePayload {
 	particleSize: number;
-	paletteName: string;
-	colorMode: 'palette' | 'fixed';
-	fixedColor?: string;
-	grids?: readonly RenderableGrid[];
-	particles?: readonly RenderableParticle[];
+	colors: readonly string[];
+	grids: readonly RenderableGrid[];
+	particles: readonly ParticleBuffers[];
 }
 
 export interface ViewportMetrics {

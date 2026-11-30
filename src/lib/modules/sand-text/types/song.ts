@@ -1,4 +1,4 @@
-import type { FragmentOverride, SongSettingsOverride } from './config';
+import type { FragmentOverride, ResolvedFragmentConfig, SongSettingsOverride } from './config';
 
 export interface SongMetadata {
 	title?: string;
@@ -30,6 +30,8 @@ export interface ResolvedSong {
 	metadata: Required<SongMetadata>;
 	syncMode: 'sequential' | 'synced';
 	loop: boolean;
-	fragments: import('./config').ResolvedFragmentConfig[];
+	fragments: ResolvedFragmentConfig[];
 	issues: ValidationIssue[];
 }
+
+export type SongInput = SongDocument | ResolvedSong | Record<string, unknown>;

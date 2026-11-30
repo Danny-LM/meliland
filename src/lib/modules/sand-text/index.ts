@@ -1,18 +1,22 @@
-export * from './types/config';
-export * from './types/song';
-export * from './types/sequencer';
-export * from './types/layout';
-export * from './types/render';
-export * from './types/physics';
-export * from './types/engine';
-export * from './config/defaults';
-export * from './config/palettes';
-export * from './config/resolver';
-export * from './sequencer/Sequencer';
-export * from './layout/textLayout';
-export * from './render/CanvasRenderer';
-export * from './physics/easing';
-export * from './physics/PileGrid';
-export * from './physics/SandSimulation';
-export * from './engine/SandTextEngine';
-export { default as sampleSong } from './data/sample-song.json';
+export type * from './types/config';
+export type * from './types/song';
+export type * from './types/sequencer';
+export type * from './types/layout';
+export type * from './types/render';
+export type * from './types/physics';
+export type * from './types/engine';
+
+export { DEFAULT_GLOBAL_CONFIG } from './config/defaults';
+export { PARAMETER_RANGES, INPUT_LIMITS, type NumericRange } from './config/ranges';
+export {
+	getPaletteColors,
+	hasPalette,
+	listPalettes,
+	registerPalette,
+	MAX_PALETTE_COLORS
+} from './config/palettes';
+
+export { resolveSong, parseSong, isResolvedSong, type ResolveSongOptions } from './resolver';
+
+export { SandTextEngine } from './engine/SandTextEngine';
+export { Sequencer } from './sequencer/Sequencer';

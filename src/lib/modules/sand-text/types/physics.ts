@@ -1,5 +1,5 @@
 import type { MovementCurve } from './config';
-import type { RenderableGrid, RenderableParticle } from './render';
+import type { ParticleBuffers, RenderableGrid } from './render';
 
 export interface ReformingParticle {
 	startX: number;
@@ -17,19 +17,16 @@ export interface ReformingParticle {
 	curve: MovementCurve;
 }
 
-export interface FallingParticle {
-	x: number;
-	y: number;
-	vx: number;
-	vy: number;
-	colorIndex: number;
-	drift: number;
-	driftTarget: number;
-	driftTimer: number;
-}
-
 export interface SimulationRenderState {
 	pileGrid: RenderableGrid;
 	fixedGrid: RenderableGrid;
-	particles: RenderableParticle[];
+	falling: ParticleBuffers;
+	reforming: ParticleBuffers;
+}
+
+export interface SimulationStats {
+	falling: number;
+	reforming: number;
+	fixed: number;
+	pile: number;
 }

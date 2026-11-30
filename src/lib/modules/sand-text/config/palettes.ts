@@ -1,4 +1,6 @@
-export const PALETTES: Record<string, readonly string[]> = {
+const DEFAULT_NAME = 'default';
+
+const BUILT_IN: Record<string, readonly string[]> = {
 	default: [
 		'#ff4d6d',
 		'#ff7b00',
@@ -15,6 +17,26 @@ export const PALETTES: Record<string, readonly string[]> = {
 	sunset: ['#ff5400', '#ff6d00', '#ff8500', '#ff9e00', '#ffd000', '#ff4d6d', '#ffb703']
 };
 
-export function getPaletteColors(paletteName: string): readonly string[] {
-	return PALETTES[paletteName] ?? PALETTES.default;
+const registry = new Map<string, readonly string[]>(Object.entries(BUILT_IN));
+
+export const MAX_PALETTE_COLORS = 254;
+
+export function hasPalette(name: string): boolean {
+	return registry.has(name);
+}
+
+export function getPaletteColors(name: string): readonly string[] {
+	return registry.get(name) ?? (registry.get(DEFAULT_NAME) as readonly string[]);
+}
+
+export function listPalettes(): string[] {
+	return [...registry.keys()];
+}
+
+export function registerPalette(name: string, colors: readonly string[]): boolean {
+	const trimmed = name.trim();
+	if (!trimmed || colors.length === 0 || colors.length > MAX_PALETTE_COLORS) return false;
+	registry.set(trimmed, Object.freeze([...colors]));
+
+	return true;
 }

@@ -14,7 +14,6 @@
 	let { config }: Props = $props();
 
 	let audioEl: HTMLAudioElement | undefined = $state();
-	/** Se activa en el primer play y permanece montado para no perder progreso ni reiniciar de golpe. */
 	let hasStarted = $state(false);
 	let isLetterOpen = $state(false);
 

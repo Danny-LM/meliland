@@ -1,6 +1,13 @@
 import type { ResolvedFragmentConfig, SyncMode } from '../types/config';
-import type { ResolvedSong } from '../types/song';
 import type { SequencePhase, SequencerListener, SequencerSnapshot } from '../types/sequencer';
+import type { ResolvedSong } from '../types/song';
+import {
+	EMPTY_TIMELINE,
+	PHASE_ORDER,
+	buildTimeline,
+	locateInTimeline,
+	type Timeline
+} from './timeline';
 
 const ACTIVE_PHASES: readonly Exclude<SequencePhase, 'idle' | 'ended'>[] = [
 	'build',
@@ -9,8 +16,11 @@ const ACTIVE_PHASES: readonly Exclude<SequencePhase, 'idle' | 'ended'>[] = [
 	'transition'
 ];
 
+export const SYNC_TOLERANCE_SECONDS = 0.15;
+
 export class Sequencer {
 	private fragments: ResolvedFragmentConfig[] = [];
+	private timeline: Timeline = EMPTY_TIMELINE;
 	private syncMode: SyncMode = 'sequential';
 	private loop = true;
 
@@ -19,17 +29,18 @@ export class Sequencer {
 	private phase: SequencePhase = 'idle';
 	private phaseElapsed = 0;
 	private totalElapsed = 0;
+	private cycle = 0;
 
 	private listeners = new Set<SequencerListener>();
+	private lastEmittedKey = '';
 
 	constructor(song?: ResolvedSong) {
-		if (song) {
-			this.loadSong(song);
-		}
+		if (song) this.loadSong(song);
 	}
 
 	public loadSong(song: ResolvedSong): void {
 		this.fragments = song.fragments;
+		this.timeline = buildTimeline(song.fragments);
 		this.syncMode = song.syncMode;
 		this.loop = song.loop;
 		this.reset(false);
@@ -39,10 +50,7 @@ export class Sequencer {
 		if (this.syncMode === mode) return;
 
 		this.syncMode = mode;
-
-		if (mode === 'synced') {
-			this.applySyncedTime(this.totalElapsed);
-		}
+		if (mode === 'synced') this.applySyncedTime(this.totalElapsed);
 
 		this.emit();
 	}
@@ -63,9 +71,7 @@ export class Sequencer {
 
 	public play(): void {
 		if (this.fragments.length === 0) return;
-		if (this.phase === 'idle' || this.phase === 'ended') {
-			this.reset(false);
-		}
+		if (this.phase === 'idle' || this.phase === 'ended') this.reset(false);
 
 		this.isPlaying = true;
 		this.emit();
@@ -79,16 +85,14 @@ export class Sequencer {
 	}
 
 	public toggle(): void {
-		if (this.isPlaying) {
-			this.pause();
-		} else {
-			this.play();
-		}
+		if (this.isPlaying) this.pause();
+		else this.play();
 	}
 
 	public reset(autoPlay = this.isPlaying): void {
 		this.totalElapsed = 0;
 		this.phaseElapsed = 0;
+		this.cycle++;
 
 		if (this.fragments.length === 0) {
 			this.fragmentIndex = 0;
@@ -99,12 +103,10 @@ export class Sequencer {
 		}
 
 		this.fragmentIndex = 0;
-		this.phase = this.syncMode === 'synced' ? this.resolveSyncedInitialPhase(0) : 'build';
+		this.phase = 'build';
 		this.isPlaying = autoPlay;
 
-		if (this.syncMode === 'synced') {
-			this.applySyncedTime(0);
-		}
+		if (this.syncMode === 'synced') this.applySyncedTime(0);
 
 		this.emit();
 	}
@@ -113,19 +115,16 @@ export class Sequencer {
 		if (this.fragments.length === 0) return;
 
 		const clamped = Math.max(0, Math.min(this.fragments.length - 1, Math.floor(index)));
-		this.fragmentIndex = clamped;
-		this.phase = 'build';
-		this.phaseElapsed = 0;
+		this.cycle++;
 
 		if (this.syncMode === 'synced') {
-			const startAt = this.fragments[clamped]?.timing.startAt;
-
-			if (typeof startAt === 'number') {
-				this.totalElapsed = startAt;
-				this.applySyncedTime(startAt);
-
-				return;
-			}
+			const start = this.timeline.entries[clamped]?.start ?? 0;
+			this.totalElapsed = start;
+			this.applySyncedTime(start);
+		} else {
+			this.fragmentIndex = clamped;
+			this.phase = 'build';
+			this.phaseElapsed = 0;
 		}
 
 		this.emit();
@@ -135,12 +134,18 @@ export class Sequencer {
 		if (this.fragments.length === 0) return;
 
 		const safeTime = Math.max(0, Number.isFinite(timeSeconds) ? timeSeconds : 0);
-		this.totalElapsed = safeTime;
 
-		if (this.syncMode === 'synced') {
-			this.applySyncedTime(safeTime);
-			this.emit();
+		if (this.syncMode !== 'synced') {
+			this.totalElapsed = safeTime;
+			return;
 		}
+
+		const drift = Math.abs(safeTime - this.totalElapsed);
+		if (this.isPlaying && drift < SYNC_TOLERANCE_SECONDS) return;
+
+		this.totalElapsed = safeTime;
+		this.applySyncedTime(safeTime);
+		this.emit();
 	}
 
 	public update(dtSeconds: number): void {
@@ -151,11 +156,10 @@ export class Sequencer {
 
 		if (this.syncMode === 'synced') {
 			this.applySyncedTime(this.totalElapsed);
-			this.emit();
-			return;
+		} else {
+			this.advanceSequential(dtSeconds);
 		}
 
-		this.advanceSequential(dtSeconds);
 		this.emit();
 	}
 
@@ -170,6 +174,7 @@ export class Sequencer {
 			syncMode: this.syncMode,
 			loop: this.loop,
 			fragmentIndex: this.fragmentIndex,
+			cycle: this.cycle,
 			fragment,
 			phase: this.phase,
 			phaseElapsed: this.phaseElapsed,
@@ -216,8 +221,7 @@ export class Sequencer {
 				this.phaseElapsed += remaining;
 				remaining = 0;
 			} else {
-				const consumed = Math.max(0, duration - this.phaseElapsed);
-				remaining -= consumed;
+				remaining -= Math.max(0, duration - this.phaseElapsed);
 				this.moveToNextPhaseOrFragment();
 			}
 		}
@@ -235,17 +239,11 @@ export class Sequencer {
 		}
 
 		const nextIndex = this.fragmentIndex + 1;
-		if (nextIndex < this.fragments.length) {
-			this.fragmentIndex = nextIndex;
-			this.phase = 'build';
-			this.phaseElapsed = 0;
-			return;
-		}
 
-		if (this.loop) {
-			this.fragmentIndex = 0;
-			this.phase = 'build';
-			this.phaseElapsed = 0;
+		if (nextIndex < this.fragments.length) {
+			this.startFragment(nextIndex);
+		} else if (this.loop) {
+			this.startFragment(0);
 		} else {
 			this.phase = 'ended';
 			this.phaseElapsed = 0;
@@ -253,63 +251,47 @@ export class Sequencer {
 		}
 	}
 
-	private resolveSyncedInitialPhase(_time: number): SequencePhase {
-		return 'transition';
+	private startFragment(index: number): void {
+		this.fragmentIndex = index;
+		this.phase = 'build';
+		this.phaseElapsed = 0;
+		this.cycle++;
 	}
 
 	private applySyncedTime(time: number): void {
-		let cursor = 0;
-		let activeIndex = 0;
-		let activePhase: SequencePhase = 'transition';
-		let activePhaseElapsed = 0;
+		const prevIndex = this.fragmentIndex;
+		const prevPhase = this.phase;
+		const prevElapsed = this.phaseElapsed;
 
-		for (let i = 0; i < this.fragments.length; i++) {
-			const frag = this.fragments[i];
-			const start = typeof frag.timing.startAt === 'number' ? frag.timing.startAt : cursor;
-			const totalFragDuration =
-				frag.timing.build + frag.timing.hold + frag.timing.release + frag.timing.transition;
-
-			if (time < start) {
-				activeIndex = i;
-				activePhase = 'transition';
-				activePhaseElapsed = 0;
-				break;
-			}
-
-			const local = time - start;
-			if (local < totalFragDuration || i === this.fragments.length - 1) {
-				activeIndex = i;
-				const { build, hold, release } = frag.timing;
-
-				if (local < build) {
-					activePhase = 'build';
-					activePhaseElapsed = local;
-				} else if (local < build + hold) {
-					activePhase = 'hold';
-					activePhaseElapsed = local - build;
-				} else if (local < build + hold + release) {
-					activePhase = 'release';
-					activePhaseElapsed = local - build - hold;
-				} else {
-					activePhase = 'transition';
-					activePhaseElapsed = Math.min(frag.timing.transition, local - build - hold - release);
-				}
-
-				break;
-			}
-
-			cursor = start + totalFragDuration;
+		let t = time;
+		if (this.loop && this.timeline.end > 0 && time >= this.timeline.end) {
+			t = time - Math.floor(time / this.timeline.end) * this.timeline.end;
 		}
 
-		this.fragmentIndex = activeIndex;
-		this.phase = activePhase;
-		this.phaseElapsed = activePhaseElapsed;
+		const position = locateInTimeline(this.timeline, this.fragments, t);
+
+		this.fragmentIndex = position.index;
+		if (position.finished) {
+			this.phase = 'ended';
+			this.phaseElapsed = 0;
+		} else {
+			this.phase = position.phase;
+			this.phaseElapsed = position.elapsed;
+		}
+
+		const rewound =
+			position.index !== prevIndex ||
+			PHASE_ORDER[this.phase] < PHASE_ORDER[prevPhase] ||
+			(this.phase === prevPhase && this.phaseElapsed < prevElapsed - 1e-6);
+		if (rewound) this.cycle++;
 	}
 
 	private emit(): void {
-		const snap = this.getSnapshot();
-		for (const listener of this.listeners) {
-			listener(snap);
-		}
+		const key = `${this.isPlaying}|${this.syncMode}|${this.loop}|${this.fragmentIndex}|${this.cycle}|${this.phase}`;
+		if (key === this.lastEmittedKey) return;
+		this.lastEmittedKey = key;
+
+		const snapshot = this.getSnapshot();
+		for (const listener of this.listeners) listener(snapshot);
 	}
 }

@@ -22,4 +22,6 @@ export interface LayoutViewport {
 	width: number;
 	height: number;
 	cellSize: number;
+	safeTop?: number;
+	safeBottom?: number;
 }

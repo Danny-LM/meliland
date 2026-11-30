@@ -1,12 +1,15 @@
-import type { GlobalConfig } from './config';
-import type { ResolvedSong, SongDocument } from './song';
+import type { GlobalConfigInput } from './config';
 import type { SequencerSnapshot } from './sequencer';
+import type { SongInput } from './song';
 
 export interface SandTextEngineOptions {
-	song?: SongDocument | ResolvedSong | unknown;
-	globalConfig?: Partial<GlobalConfig>;
+	song?: SongInput;
+	globalConfig?: GlobalConfigInput;
 	maxDpr?: number;
 	autoPlay?: boolean;
+	seed?: number;
+	reducedMotion?: boolean;
+	adaptiveQuality?: boolean;
 }
 
 export interface SandTextEngineState {
@@ -14,7 +17,19 @@ export interface SandTextEngineState {
 	songTitle: string;
 	songArtist: string;
 	fragmentCount: number;
+	currentText: string;
 	sequencer: SequencerSnapshot;
+}
+
+export interface SandTextDebugInfo {
+	fps: number;
+	frameMs: number;
+	falling: number;
+	reforming: number;
+	fixed: number;
+	pile: number;
+	cellSize: number;
+	qualityLevel: number;
 }
 
 export type SandTextEngineListener = (state: SandTextEngineState) => void;

@@ -7,6 +7,7 @@ export interface SequencerSnapshot {
 	syncMode: SyncMode;
 	loop: boolean;
 	fragmentIndex: number;
+	cycle: number;
 	fragment: ResolvedFragmentConfig | null;
 	phase: SequencePhase;
 	phaseElapsed: number;
@@ -16,3 +17,9 @@ export interface SequencerSnapshot {
 }
 
 export type SequencerListener = (snapshot: SequencerSnapshot) => void;
+
+export interface TimelineEntry {
+	index: number;
+	start: number;
+	end: number;
+}
