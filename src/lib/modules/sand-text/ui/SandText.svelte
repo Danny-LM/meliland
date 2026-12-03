@@ -16,6 +16,7 @@
 		maxDpr?: number;
 		reducedMotion?: boolean;
 		adaptiveQuality?: boolean;
+		maxParticles?: number;
 		seed?: number;
 		blow?: boolean;
 		tapToScatter?: boolean;
@@ -37,6 +38,7 @@
 		maxDpr,
 		reducedMotion,
 		adaptiveQuality = true,
+		maxParticles,
 		seed,
 		blow = true,
 		tapToScatter = true,
@@ -98,6 +100,7 @@
 			maxDpr,
 			reducedMotion,
 			adaptiveQuality,
+			maxParticles,
 			seed,
 			playing,
 			syncMode,
@@ -110,6 +113,7 @@
 			maxDpr: initial.maxDpr,
 			reducedMotion: initial.reducedMotion,
 			adaptiveQuality: initial.adaptiveQuality,
+			maxParticles: initial.maxParticles,
 			seed: initial.seed,
 			autoPlay: initial.playing
 		});
@@ -166,6 +170,11 @@
 	$effect(() => {
 		const time = currentTime;
 		if (engine && typeof time === 'number' && Number.isFinite(time)) engine.syncToTime(time);
+	});
+
+	$effect(() => {
+		const value = maxParticles;
+		if (engine) engine.setMaxParticles(value);
 	});
 
 	$effect(() => {

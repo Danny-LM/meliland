@@ -23,6 +23,8 @@
 			<dd>{info.fixed}</dd>
 			<dt>Stack</dt>
 			<dd>{info.pile}</dd>
+			<dt>Cap</dt>
+			<dd>{info.maxParticles}</dd>
 			<dt>Cell</dt>
 			<dd>{info.cellSize}px <small>(quality {info.qualityLevel})</small></dd>
 		</dl>

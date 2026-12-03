@@ -21,9 +21,21 @@ const DEFAULT_PHYSICS = {
 };
 const MAX_SETTLE_STEPS_PER_FRAME = 30;
 
+export const DEFAULT_MAX_FILL = 0.35;
+const TRIM_FRACTION_PER_FRAME = 0.15;
+const TRIM_MIN_PER_FRAME = 64;
+const AIR_MAX_DELAY = 0.25;
+const LEFTOVER_SPREAD = 70;
+const LEFTOVER_BRAKE_MIN = 0.45;
+const DUNE_MIN_COUNT = 3;
+const DUNE_MAX_COUNT = 5;
+const DUNE_PULL = 0.8;
+const DUNE_MAX_DRIFT = 240;
+
 export interface SandSimulationOptions {
 	seed?: number;
 	reducedMotion?: boolean;
+	maxParticles?: number;
 }
 
 export class SandSimulation {
@@ -47,11 +59,14 @@ export class SandSimulation {
 	private settleCarry = 0;
 	private reducedMotion: boolean;
 	private externalWind = 0;
+	private maxParticlesOverride: number | undefined;
+	private duneCenters: number[] = [];
 	private readonly windParams = { gravity: 0, airResistance: 1, wind: 0, dispersion: 1 };
 
 	constructor(options: SandSimulationOptions = {}) {
 		this.rng = createRng(options.seed);
 		this.reducedMotion = options.reducedMotion ?? false;
+		this.maxParticlesOverride = sanitizeMax(options.maxParticles);
 		this.pile = new PileGrid(this.rng);
 		this.falling = new FallingSystem(this.rng);
 		this.release = new ReleaseController(this.rng);
@@ -59,6 +74,14 @@ export class SandSimulation {
 
 	public setReducedMotion(value: boolean): void {
 		this.reducedMotion = value;
+	}
+
+	public setMaxParticles(value: number | undefined): void {
+		this.maxParticlesOverride = sanitizeMax(value);
+	}
+
+	public get maxParticles(): number {
+		return this.maxParticlesOverride ?? Math.floor(this.cols * this.rows * DEFAULT_MAX_FILL);
 	}
 
 	public setExternalWind(value: number): void {
@@ -130,9 +153,7 @@ export class SandSimulation {
 
 		this.activeFormationKey = formationKey;
 		this.activeFragment = fragment;
-
-		this.reforming.clear();
-		this.releaseAllFixed(fragment.physics.dispersion);
+		this.pickDuneCenters();
 
 		const palette = this.resolvePalette(fragment);
 		const pickColor = (): number => palette[this.rng.int(0, palette.length - 1)];
@@ -140,14 +161,54 @@ export class SandSimulation {
 		const validTargets = layout.targets.filter(
 			(pt) => pt.col >= 0 && pt.col < this.cols && pt.row >= 0 && pt.row < this.rows
 		);
+		const total = validTargets.length;
 
-		const reclaimed = this.reducedMotion ? [] : this.pile.reclaimGrains(validTargets.length);
-		this.rng.shuffle(reclaimed);
+		const airX: number[] = [];
+		const airY: number[] = [];
+		const airColor: number[] = [];
 
-		const targetOrder = validTargets.map((_, i) => i);
-		this.rng.shuffle(targetOrder);
-		const fromPile = new Uint8Array(validTargets.length);
-		for (let i = 0; i < reclaimed.length; i++) fromPile[targetOrder[i]] = 1;
+		if (this.reducedMotion) {
+			this.reforming.clear();
+			this.releaseAllFixed(fragment.physics.dispersion);
+		} else {
+			this.reforming.drainTo(airX, airY, airColor);
+			this.releaseAllFixed(fragment.physics.dispersion);
+			this.falling.takeRandom(total - airX.length, airX, airY, airColor);
+
+			for (let i = total; i < airX.length; i++) {
+				this.falling.spawn(airX[i], airY[i], airColor[i], fragment.physics.dispersion);
+			}
+
+			airX.length = Math.min(airX.length, total);
+
+			this.falling.disperse(
+				LEFTOVER_SPREAD * Math.max(0.5, fragment.physics.dispersion),
+				LEFTOVER_BRAKE_MIN
+			);
+		}
+
+		const reclaimed = this.reducedMotion ? [] : this.pile.reclaimRandomTops(total - airX.length);
+
+		const byOrder = validTargets
+			.map((_, i) => i)
+			.sort((i, j) => validTargets[i].order - validTargets[j].order);
+		const airOrder = airX.map((_, i) => i);
+		this.rng.shuffle(airOrder);
+		const rest = byOrder.slice(airX.length);
+		this.rng.shuffle(rest);
+
+		const source = new Int8Array(total).fill(0);
+		const sourceIndex = new Int32Array(total);
+
+		for (let k = 0; k < airOrder.length; k++) {
+			source[byOrder[k]] = 2;
+			sourceIndex[byOrder[k]] = airOrder[k];
+		}
+
+		for (let k = 0; k < reclaimed.length; k++) {
+			source[rest[k]] = 1;
+			sourceIndex[rest[k]] = k;
+		}
 
 		const totalBuildWindow = Math.max(0.05, fragment.timing.build);
 		const speedFactor = Math.max(0.1, fragment.formation.buildSpeed);
@@ -160,24 +221,27 @@ export class SandSimulation {
 		const spawnDepth = Math.min(140, this.height * 0.25);
 
 		const seeds: ReformingSeed[] = [];
-		let reclaimedCursor = 0;
 
-		for (let i = 0; i < validTargets.length; i++) {
+		for (let i = 0; i < total; i++) {
 			const target = validTargets[i];
+			const from = source[i];
 
 			let startX: number;
 			let startY: number;
-			let colorIndex: number;
+			let delay = clamp01(target.order) * maxStagger + this.rng.range(0, 0.08);
 
-			if (fromPile[i] && reclaimedCursor < reclaimed.length) {
-				const grain = reclaimed[reclaimedCursor++];
+			if (from === 2) {
+				const k = sourceIndex[i];
+				startX = airX[k];
+				startY = airY[k];
+				delay = Math.min(delay, AIR_MAX_DELAY);
+			} else if (from === 1) {
+				const grain = reclaimed[sourceIndex[i]];
 				startX = grain.col * this.cellSize;
 				startY = grain.row * this.cellSize;
-				colorIndex = grain.colorIndex;
 			} else {
 				startX = this.rng.range(0, Math.max(1, this.width - this.cellSize));
 				startY = -this.rng.range(this.cellSize * 2, Math.max(this.cellSize * 3, spawnDepth));
-				colorIndex = pickColor();
 			}
 
 			seeds.push({
@@ -186,8 +250,8 @@ export class SandSimulation {
 				targetX: target.x,
 				targetY: target.y,
 				targetCellIndex: target.row * this.cols + target.col,
-				colorIndex,
-				delay: clamp01(target.order) * maxStagger + this.rng.range(0, 0.08),
+				colorIndex: pickColor(),
+				delay,
 				duration: flightDuration * this.rng.range(0.85, 1.15),
 				waveAmplitude: waveAmp * this.rng.range(-1, 1),
 				phaseOffset: this.rng.range(0, Math.PI * 2)
@@ -196,6 +260,8 @@ export class SandSimulation {
 
 		this.reforming.load(seeds, fragment.formation.movementCurve);
 		if (this.reducedMotion) this.reforming.flushTo(this.fixed);
+
+		this.enforceParticleBudget(true);
 	}
 
 	public step(
@@ -205,6 +271,7 @@ export class SandSimulation {
 		fragment: ResolvedFragmentConfig | null
 	): void {
 		const frag = fragment ?? this.activeFragment;
+
 		if (!frag) {
 			this.updateFalling(dt, DEFAULT_PHYSICS);
 			this.settle(dt, DEFAULT_PHYSICS.settleSpeed);
@@ -246,6 +313,7 @@ export class SandSimulation {
 		}
 
 		this.updateFalling(dt, physics);
+		this.enforceParticleBudget();
 		this.settle(dt, physics.settleSpeed);
 	}
 
@@ -256,6 +324,23 @@ export class SandSimulation {
 			falling: this.falling,
 			reforming: this.reforming
 		};
+	}
+
+	private enforceParticleBudget(immediate = false): void {
+		const alive =
+			this.fixed.count + this.reforming.count + this.falling.count + this.pile.grainCount;
+		const excess = alive - this.maxParticles;
+		if (excess <= 0) return;
+
+		let toRemove = Math.min(
+			excess,
+			Math.max(TRIM_MIN_PER_FRAME, Math.ceil(excess * TRIM_FRACTION_PER_FRAME))
+		);
+		if (immediate || this.reducedMotion) toRemove = excess;
+
+		const fromPile = Math.min(toRemove, this.pile.grainCount);
+		if (fromPile > 0) this.pile.reclaimGrains(fromPile);
+		if (toRemove > fromPile) this.falling.drop(toRemove - fromPile);
 	}
 
 	private resolvePalette(fragment: ResolvedFragmentConfig): number[] {
@@ -271,15 +356,49 @@ export class SandSimulation {
 	private spawnFalling(cellIndex: number, colorIndex: number, dispersion: number): void {
 		const col = cellIndex % this.cols;
 		const row = Math.floor(cellIndex / this.cols);
-		this.falling.spawn(col * this.cellSize, row * this.cellSize, colorIndex, dispersion);
+		const x = col * this.cellSize;
+		this.falling.spawn(x, row * this.cellSize, colorIndex, dispersion, this.duneDrift(x));
+	}
+
+	private duneDrift(x: number): number {
+		const centers = this.duneCenters;
+		if (centers.length === 0) return 0;
+
+		let nearest = centers[0];
+
+		for (let i = 1; i < centers.length; i++) {
+			if (Math.abs(centers[i] - x) < Math.abs(nearest - x)) nearest = centers[i];
+		}
+
+		const pull = (nearest - x) * DUNE_PULL * this.rng.range(0.4, 1);
+		return Math.max(-DUNE_MAX_DRIFT, Math.min(DUNE_MAX_DRIFT, pull));
+	}
+
+	private pickDuneCenters(): void {
+		if (this.reducedMotion) {
+			this.duneCenters = [];
+
+			return;
+		}
+
+		const count = this.rng.int(DUNE_MIN_COUNT, DUNE_MAX_COUNT);
+		const centers: number[] = [];
+
+		for (let i = 0; i < count; i++) {
+			centers.push(this.rng.range(this.width * 0.08, this.width * 0.92));
+		}
+
+		this.duneCenters = centers;
 	}
 
 	private releaseAllFixed(dispersion: number): void {
 		if (this.reducedMotion) {
 			this.fixed.clear();
 			this.release.reset();
+
 			return;
 		}
+
 		this.release.releaseAll(this.fixed, (cell, color) =>
 			this.spawnFalling(cell, color, dispersion)
 		);
@@ -289,6 +408,7 @@ export class SandSimulation {
 		if (this.reducedMotion) {
 			this.fixed.clear();
 			this.release.reset();
+
 			return;
 		}
 
@@ -320,4 +440,10 @@ export class SandSimulation {
 
 		if (steps > 0) this.pile.stepSettle(steps);
 	}
+}
+
+function sanitizeMax(value: number | undefined): number | undefined {
+	return typeof value === 'number' && Number.isFinite(value) && value >= 0
+		? Math.floor(value)
+		: undefined;
 }

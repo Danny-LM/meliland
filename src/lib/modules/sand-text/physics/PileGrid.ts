@@ -7,6 +7,9 @@ export interface ReclaimedGrain {
 	colorIndex: number;
 }
 
+const HOP_CHANCE = 0.08;
+const HOP_MAX_SPAN = 3;
+
 export class PileGrid {
 	public cols = 0;
 	public rows = 0;
@@ -74,6 +77,7 @@ export class PileGrid {
 
 		outer: for (let row = startRow; row < this.rows; row++) {
 			const offset = row * this.cols;
+
 			for (let col = 0; col < this.cols; col++) {
 				const value = this.cells[offset + col];
 				if (value === 0) continue;
@@ -81,6 +85,53 @@ export class PileGrid {
 				this.cells[offset + col] = 0;
 				reclaimed.push({ col, row, colorIndex: value - 1 });
 				if (reclaimed.length >= maxCount) break outer;
+			}
+		}
+
+		this.grainCount -= reclaimed.length;
+		this.stable = false;
+		this.version++;
+		if (this.grainCount === 0) this.topRow = this.rows;
+
+		return reclaimed;
+	}
+
+	public reclaimRandomTops(maxCount: number): ReclaimedGrain[] {
+		if (maxCount <= 0 || this.grainCount === 0) return [];
+
+		const { cols, rows, cells } = this;
+		const startRow = Math.min(this.topRow, rows - 1);
+		const top = new Int32Array(cols).fill(-1);
+		const active: number[] = [];
+
+		for (let col = 0; col < cols; col++) {
+			for (let row = startRow; row < rows; row++) {
+				if (cells[row * cols + col] !== 0) {
+					top[col] = row;
+					active.push(col);
+					break;
+				}
+			}
+		}
+
+		const reclaimed: ReclaimedGrain[] = [];
+
+		while (reclaimed.length < maxCount && active.length > 0) {
+			const k = this.rng.int(0, active.length - 1);
+			const col = active[k];
+			const row = top[col];
+
+			reclaimed.push({ col, row, colorIndex: cells[row * cols + col] - 1 });
+			cells[row * cols + col] = 0;
+
+			let next = row + 1;
+			while (next < rows && cells[next * cols + col] === 0) next++;
+
+			if (next < rows) {
+				top[col] = next;
+			} else {
+				active[k] = active[active.length - 1];
+				active.pop();
 			}
 		}
 
@@ -101,6 +152,7 @@ export class PileGrid {
 		for (let s = 0; s < wholeSteps; s++) {
 			const moved = this.settlePass();
 			movedAny ||= moved;
+
 			if (!moved) {
 				this.stable = true;
 				break;
@@ -181,7 +233,6 @@ export class PileGrid {
 		if (!this.isSolid(col + firstDir, row + 1)) {
 			this.cells[below + col + firstDir] = value;
 			this.cells[idx] = 0;
-
 			return true;
 		}
 
@@ -192,6 +243,24 @@ export class PileGrid {
 			return true;
 		}
 
-		return false;
+		return this.tryHop(col, row, value);
+	}
+
+	private tryHop(col: number, row: number, value: number): boolean {
+		if (this.rng.next() >= HOP_CHANCE) return false;
+
+		const dir = this.rng.next() < 0.5 ? -1 : 1;
+		const span = this.rng.int(2, HOP_MAX_SPAN);
+
+		for (let s = 1; s <= span; s++) {
+			if (this.isSolid(col + dir * s, row)) return false;
+		}
+
+		if (this.isSolid(col + dir * span, row + 1)) return false;
+
+		this.cells[(row + 1) * this.cols + col + dir * span] = value;
+		this.cells[row * this.cols + col] = 0;
+
+		return true;
 	}
 }

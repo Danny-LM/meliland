@@ -38,7 +38,38 @@ export class FallingSystem implements ParticleBuffers {
 		this.count = 0;
 	}
 
-	public spawn(x: number, y: number, colorIndex: number, dispersion: number): void {
+	public drop(n: number): number {
+		const removed = Math.min(this.count, Math.max(0, Math.floor(n)));
+		this.count -= removed;
+
+		return removed;
+	}
+
+	public takeRandom(n: number, outX: number[], outY: number[], outColor: number[]): number {
+		const taken = Math.min(this.count, Math.max(0, Math.floor(n)));
+
+		for (let k = 0; k < taken; k++) {
+			const i = this.rng.int(0, this.count - 1);
+			outX.push(this.x[i]);
+			outY.push(this.y[i]);
+			outColor.push(this.color[i]);
+			this.removeAt(i);
+		}
+
+		return taken;
+	}
+
+	public disperse(spread: number, brakeMin: number): void {
+		const s = Math.max(0, spread);
+		const b = Math.min(1, Math.max(0, brakeMin));
+		
+		for (let i = 0; i < this.count; i++) {
+			this.vx[i] += this.rng.range(-s, s);
+			this.vy[i] *= this.rng.range(b, 1);
+		}
+	}
+
+	public spawn(x: number, y: number, colorIndex: number, dispersion: number, driftX = 0): void {
 		if (this.count >= this.x.length) this.grow();
 
 		const disp = Math.max(0, dispersion);
@@ -48,7 +79,7 @@ export class FallingSystem implements ParticleBuffers {
 		this.x[i] = x;
 		this.y[i] = y;
 		this.color[i] = colorIndex;
-		this.vx[i] = r.range(-35, 35) * disp;
+		this.vx[i] = r.range(-35, 35) * disp + driftX;
 		this.vy[i] = r.range(20, 130) * Math.max(0.3, Math.sqrt(disp));
 		this.drift[i] = r.range(-50, 50) * disp;
 		this.driftTarget[i] = r.range(-90, 90) * disp;
@@ -57,6 +88,7 @@ export class FallingSystem implements ParticleBuffers {
 
 	public disturb(d: Disturbance): void {
 		const r2 = d.radius * d.radius;
+
 		for (let i = 0; i < this.count; i++) {
 			const dx = this.x[i] - d.x;
 			const dy = this.y[i] - d.y;
@@ -90,6 +122,7 @@ export class FallingSystem implements ParticleBuffers {
 
 		for (let i = this.count - 1; i >= 0; i--) {
 			this.driftTimer[i] -= dt;
+
 			if (this.driftTimer[i] <= 0) {
 				this.driftTarget[i] = rng.range(-85, 85) * disp;
 				this.driftTimer[i] = rng.range(0.25, 1.1);
@@ -131,6 +164,7 @@ export class FallingSystem implements ParticleBuffers {
 			);
 
 			let landed = false;
+
 			for (let s = 1; s <= substeps; s++) {
 				const t = s / substeps;
 				const px = prevX + dx * t;
@@ -157,6 +191,7 @@ export class FallingSystem implements ParticleBuffers {
 
 	private removeAt(i: number): void {
 		const last = --this.count;
+
 		if (i !== last) {
 			this.x[i] = this.x[last];
 			this.y[i] = this.y[last];

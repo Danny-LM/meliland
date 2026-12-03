@@ -20,6 +20,7 @@ export interface GiftSongConfig {
 	audio: GiftAudioConfig;
 	song: SongInput;
 	syncMode?: SyncMode;
+	maxParticles?: number;
 	loop?: boolean;
 	persistOnLeave?: boolean;
 	letter: GiftLetter;

@@ -30,6 +30,7 @@ function scheduleIdle(task: () => void): IdleHandle {
 
 		return { cancel: () => cancelIdleCallback(id) };
 	}
+
 	const id = setTimeout(task, 50);
 
 	return { cancel: () => clearTimeout(id) };
@@ -67,7 +68,11 @@ export class SandTextEngine {
 
 		this.reducedMotionExplicit = options.reducedMotion !== undefined;
 		this.reducedMotion = options.reducedMotion ?? this.readReducedMotionPreference();
-		this.simulation = new SandSimulation({ seed, reducedMotion: this.reducedMotion });
+		this.simulation = new SandSimulation({
+			seed,
+			reducedMotion: this.reducedMotion,
+			maxParticles: options.maxParticles
+		});
 		this.watchReducedMotionPreference();
 
 		this.quality = new QualityController({
@@ -182,7 +187,8 @@ export class SandTextEngine {
 			frameMs: Math.round(frameMs * 10) / 10,
 			...stats,
 			cellSize: this.renderer.getMetrics().cellSize,
-			qualityLevel: this.quality.currentLevel
+			qualityLevel: this.quality.currentLevel,
+			maxParticles: this.simulation.maxParticles
 		};
 	}
 
@@ -243,6 +249,10 @@ export class SandTextEngine {
 
 	public setAdaptiveQuality(enabled: boolean): void {
 		this.quality.setEnabled(enabled);
+	}
+
+	public setMaxParticles(value: number | undefined): void {
+		this.simulation.setMaxParticles(value);
 	}
 
 	public blowAt(x: number, y: number, forceX: number, forceY = 0, radius = 90): void {

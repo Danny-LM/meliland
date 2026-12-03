@@ -87,6 +87,7 @@ export class ReformingSystem implements ParticleBuffers {
 			}
 
 			const rawProgress = localElapsed / Math.max(0.01, this.duration[i]);
+
 			if (rawProgress >= 1) {
 				fixed.lock(this.targetCell[i], this.color[i]);
 				this.removeAt(i);
@@ -102,10 +103,21 @@ export class ReformingSystem implements ParticleBuffers {
 		}
 	}
 
+	public drainTo(outX: number[], outY: number[], outColor: number[]): void {
+		for (let i = 0; i < this.count; i++) {
+			outX.push(this.x[i]);
+			outY.push(this.y[i]);
+			outColor.push(this.color[i]);
+		}
+
+		this.count = 0;
+	}
+
 	public flushTo(fixed: FixedGrid): void {
 		for (let i = 0; i < this.count; i++) {
 			fixed.lock(this.targetCell[i], this.color[i]);
 		}
+
 		this.count = 0;
 	}
 

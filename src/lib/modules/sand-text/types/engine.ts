@@ -10,6 +10,7 @@ export interface SandTextEngineOptions {
 	seed?: number;
 	reducedMotion?: boolean;
 	adaptiveQuality?: boolean;
+	maxParticles?: number;
 }
 
 export interface SandTextEngineState {
@@ -30,6 +31,7 @@ export interface SandTextDebugInfo {
 	pile: number;
 	cellSize: number;
 	qualityLevel: number;
+	maxParticles: number;
 }
 
 export type SandTextEngineListener = (state: SandTextEngineState) => void;

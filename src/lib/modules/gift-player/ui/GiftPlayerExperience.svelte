@@ -36,6 +36,7 @@
 		{#if audio.hasStarted}
 			<SandText
 				song={config.song}
+				maxParticles={config.maxParticles}
 				playing={audio.playing}
 				{syncMode}
 				currentTime={syncMode === 'synced' ? audio.currentTime : undefined}
