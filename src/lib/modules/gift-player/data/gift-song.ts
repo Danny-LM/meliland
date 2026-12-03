@@ -1,13 +1,15 @@
 import { base } from '$app/paths';
 import eresTuSong from './eres-tu.json';
 import type { GiftSongConfig } from '../types';
+import { parseDuration } from '../audio/format';
 
 export const GIFT_SONG: GiftSongConfig = {
 	id: 'eres-tu-peint',
 	audio: {
 		songName: eresTuSong.metadata.title,
 		artist: eresTuSong.metadata.artist,
-		audioFile: `${base}/music/eres_tu-peint.mp3`
+		audioFile: `${base}/music/eres_tu-peint.mp3`,
+		duration: parseDuration(eresTuSong.metadata.duration)
 	},
 	song: eresTuSong,
 	syncMode: 'synced',

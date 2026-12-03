@@ -9,6 +9,29 @@ export function formatTime(seconds: number): string {
 	return hours > 0 ? `${hours}:${String(mins).padStart(2, '0')}:${ss}` : `${mins}:${ss}`;
 }
 
+export function formatDuration(seconds: number): string {
+	return seconds > 0 && Number.isFinite(seconds) ? formatTime(seconds) : '--:--';
+}
+
+export function parseDuration(value: unknown): number | undefined {
+	if (typeof value === 'number') return value > 0 && Number.isFinite(value) ? value : undefined;
+	if (typeof value !== 'string') return undefined;
+
+	const text = value.trim();
+	if (/^\d+(\.\d+)?$/.test(text)) return parseDuration(Number(text));
+
+	const match = /^(?:(\d+):)?(\d{1,2}):(\d{2}(?:\.\d+)?)$/.exec(text);
+	if (!match) return undefined;
+
+	const hours = Number(match[1] ?? 0);
+	const mins = Number(match[2]);
+	const secs = Number(match[3]);
+	if (mins > 59 && match[1] !== undefined) return undefined;
+	if (secs >= 60) return undefined;
+
+	return parseDuration(hours * 3600 + mins * 60 + secs);
+}
+
 export function formatSpoken(seconds: number): string {
 	if (!Number.isFinite(seconds) || seconds < 0) return '0 segundos';
 	const total = Math.floor(seconds);

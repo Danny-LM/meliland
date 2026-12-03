@@ -15,7 +15,7 @@
 		value,
 		max,
 		disabled = false,
-		label = 'Progreso de la canción',
+		label = 'Song Progress',
 		onScrub,
 		onCommit,
 		onCancel
@@ -32,7 +32,7 @@
 	{value}
 	{disabled}
 	aria-label={label}
-	aria-valuetext="{formatSpoken(value)} de {formatSpoken(max)}"
+	aria-valuetext={max > 0 ? `${formatSpoken(value)} de ${formatSpoken(max)}` : 'Unknown Duration'}
 	style="--progress: {percent}%"
 	class="scrubber"
 	oninput={(e) => onScrub(Number(e.currentTarget.value))}

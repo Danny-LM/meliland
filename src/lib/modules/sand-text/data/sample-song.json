@@ -3,7 +3,8 @@
     "metadata": {
         "title": "Nuestra canción",
         "artist": "Artista",
-        "description": "Una canción especial"
+        "description": "Una canción especial",
+        "duration": "4:48"
     },
     "settings": {
         "physics": {

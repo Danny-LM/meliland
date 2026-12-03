@@ -4,6 +4,7 @@ export interface SongMetadata {
 	title?: string;
 	artist?: string;
 	description?: string;
+	duration?: number | string;
 }
 
 export interface SongFragment extends FragmentOverride {

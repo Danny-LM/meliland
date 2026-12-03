@@ -9,7 +9,8 @@ export const ALLOWED_DOC_KEYS: ReadonlySet<string> = new Set([
 export const ALLOWED_METADATA_KEYS: ReadonlySet<string> = new Set([
 	'title',
 	'artist',
-	'description'
+	'description',
+	'duration'
 ]);
 export const ALLOWED_SONG_SETTINGS_KEYS: ReadonlySet<string> = new Set([
 	'syncMode',
