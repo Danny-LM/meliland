@@ -208,6 +208,7 @@ export class SandSimulation {
 		if (!frag) {
 			this.updateFalling(dt, DEFAULT_PHYSICS);
 			this.settle(dt, DEFAULT_PHYSICS.settleSpeed);
+
 			return;
 		}
 
@@ -232,6 +233,12 @@ export class SandSimulation {
 			case 'transition':
 				this.reforming.flushTo(this.fixed);
 				this.stepRelease(dt, Math.max(0.05, frag.timing.transition), physics.dispersion);
+				break;
+
+			case 'ended':
+			case 'idle':
+				this.reforming.flushTo(this.fixed);
+				this.releaseAllFixed(physics.dispersion);
 				break;
 
 			default:

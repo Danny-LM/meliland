@@ -15,19 +15,15 @@ describe('Sequencer (sequential)', () => {
 		const seq = make([frag('a')]);
 		seq.play();
 		const phases: string[] = [];
+
 		for (let i = 0; i < 8; i++) {
 			seq.update(0.5);
 			phases.push(seq.getSnapshot().phase);
 		}
+
 		expect(phases).toEqual([
-			'build',
-			'hold',
-			'hold',
-			'release',
-			'release',
-			'transition',
-			'transition',
-			'build'
+			'build', 'hold', 'hold', 'release', 'release',
+			'transition', 'transition', 'build'
 		]);
 	});
 
@@ -166,5 +162,89 @@ describe('timeline', () => {
 			index: 2,
 			phase: 'transition'
 		});
+	});
+});
+
+describe('Sequencer (synced) with an irregular external clock', () => {
+	const synced = { syncMode: 'synced', loop: false };
+	const long = [frag('a', { hold: 30 })];
+
+	function run(seq: Sequencer, frames: number, audioAt: (frame: number) => number) {
+		let bumps = 0;
+		let last = seq.getSnapshot().cycle;
+		let maxAhead = 0;
+
+		for (let i = 0; i < frames; i++) {
+			seq.update(1 / 60);
+			const audio = audioAt(i);
+			seq.setSyncTime(audio);
+			const snap = seq.getSnapshot();
+
+			if (snap.cycle !== last) {
+				bumps++;
+				last = snap.cycle;
+			}
+
+			maxAhead = Math.max(maxAhead, snap.totalElapsed - audio);
+		}
+
+		return { bumps, maxAhead };
+	}
+
+	it('frozen audio while the state is "playing": no flickering or running ahead', () => {
+		const seq = make(long, synced);
+		seq.setSyncTime(2);
+		seq.play();
+		const { bumps, maxAhead } = run(seq, 300, () => 2);
+		expect(bumps).toBe(0);
+		expect(maxAhead).toBeLessThanOrEqual(0.5 + 1e-6);
+	});
+
+	it('when audio resumes, it corrects itself without re-shuffling the text', () => {
+		const seq = make(long, synced);
+		seq.setSyncTime(2);
+		seq.play();
+		run(seq, 120, () => 2);
+		const before = seq.getSnapshot().cycle;
+		seq.setSyncTime(2.05);
+		seq.update(1 / 60);
+		expect(seq.getSnapshot().cycle).toBe(before);
+		expect(seq.getSnapshot().totalElapsed).toBeCloseTo(2.05, 1);
+	});
+
+	it('a slow source (timeupdate ~4 Hz) does not cause freezing or stuttering', () => {
+		const seq = make(long, synced);
+		seq.setSyncTime(0);
+		seq.play();
+		const { bumps, maxAhead } = run(seq, 600, (f) => Math.floor(f / 60 / 0.25) * 0.25);
+		expect(bumps).toBe(0);
+		expect(maxAhead).toBeLessThan(0.5);
+		expect(seq.getSnapshot().totalElapsed).toBeGreaterThan(9.5);
+	});
+
+	it('a small backward jump within the same phase does not re-shuffle', () => {
+		const seq = make(long, synced);
+		seq.setSyncTime(5);
+		const before = seq.getSnapshot().cycle;
+		seq.setSyncTime(4.7);
+		expect(seq.getSnapshot().cycle).toBe(before);
+	});
+
+	it('a large backward jump within the same fragment does re-shuffle', () => {
+		const seq = make(long, synced);
+		seq.setSyncTime(10);
+		const before = seq.getSnapshot().cycle;
+		seq.setSyncTime(3);
+		expect(seq.getSnapshot().cycle).toBeGreaterThan(before);
+	});
+
+	it('switching modes resets the external clock state', () => {
+		const seq = make(long, synced);
+		seq.setSyncTime(2);
+		seq.play();
+		seq.setSyncMode('sequential');
+		seq.setSyncMode('synced');
+		seq.update(1 / 60);
+		expect(seq.getSnapshot().totalElapsed).toBeGreaterThan(2);
 	});
 });

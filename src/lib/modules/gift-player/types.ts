@@ -1,4 +1,4 @@
-import type { ResolvedSong, SongDocument, SyncMode } from '$lib/modules/sand-text';
+import type { SongInput, SyncMode } from '$lib/modules/sand-text';
 
 export interface GiftLetter {
 	title: string;
@@ -12,12 +12,15 @@ export interface GiftAudioConfig {
 	songName: string;
 	artist: string;
 	coverImage?: string;
+	duration?: number;
 }
 
 export interface GiftSongConfig {
 	id: string;
 	audio: GiftAudioConfig;
-	song: SongDocument | ResolvedSong | unknown;
+	song: SongInput;
 	syncMode?: SyncMode;
+	loop?: boolean;
+	persistOnLeave?: boolean;
 	letter: GiftLetter;
 }

@@ -18,6 +18,10 @@ const ACTIVE_PHASES: readonly Exclude<SequencePhase, 'idle' | 'ended'>[] = [
 
 export const SYNC_TOLERANCE_SECONDS = 0.15;
 
+export const STALL_AFTER_SECONDS = 0.5;
+
+export const REWIND_TOLERANCE_SECONDS = 0.75;
+
 export class Sequencer {
 	private fragments: ResolvedFragmentConfig[] = [];
 	private timeline: Timeline = EMPTY_TIMELINE;
@@ -30,6 +34,10 @@ export class Sequencer {
 	private phaseElapsed = 0;
 	private totalElapsed = 0;
 	private cycle = 0;
+
+	private externalTime = 0;
+	private hasExternalClock = false;
+	private lastAppliedTime = 0;
 
 	private listeners = new Set<SequencerListener>();
 	private lastEmittedKey = '';
@@ -50,6 +58,7 @@ export class Sequencer {
 		if (this.syncMode === mode) return;
 
 		this.syncMode = mode;
+		this.hasExternalClock = false;
 		if (mode === 'synced') this.applySyncedTime(this.totalElapsed);
 
 		this.emit();
@@ -92,6 +101,8 @@ export class Sequencer {
 	public reset(autoPlay = this.isPlaying): void {
 		this.totalElapsed = 0;
 		this.phaseElapsed = 0;
+		this.lastAppliedTime = 0;
+		this.hasExternalClock = false;
 		this.cycle++;
 
 		if (this.fragments.length === 0) {
@@ -140,6 +151,12 @@ export class Sequencer {
 			return;
 		}
 
+		const clockMoved = !this.hasExternalClock || Math.abs(safeTime - this.externalTime) > 1e-3;
+		this.externalTime = safeTime;
+		this.hasExternalClock = true;
+
+		if (this.isPlaying && !clockMoved) return;
+
 		const drift = Math.abs(safeTime - this.totalElapsed);
 		if (this.isPlaying && drift < SYNC_TOLERANCE_SECONDS) return;
 
@@ -152,7 +169,15 @@ export class Sequencer {
 		if (!this.isPlaying || this.fragments.length === 0) return;
 		if (!Number.isFinite(dtSeconds) || dtSeconds <= 0) return;
 
-		this.totalElapsed += dtSeconds;
+		let step = dtSeconds;
+
+		if (this.syncMode === 'synced' && this.hasExternalClock) {
+			const room = this.externalTime + STALL_AFTER_SECONDS - this.totalElapsed;
+			step = Math.max(0, Math.min(step, room));
+			if (step === 0) return;
+		}
+
+		this.totalElapsed += step;
 
 		if (this.syncMode === 'synced') {
 			this.applySyncedTime(this.totalElapsed);
@@ -261,7 +286,6 @@ export class Sequencer {
 	private applySyncedTime(time: number): void {
 		const prevIndex = this.fragmentIndex;
 		const prevPhase = this.phase;
-		const prevElapsed = this.phaseElapsed;
 
 		let t = time;
 		if (this.loop && this.timeline.end > 0 && time >= this.timeline.end) {
@@ -279,10 +303,14 @@ export class Sequencer {
 			this.phaseElapsed = position.elapsed;
 		}
 
+		const regress = this.lastAppliedTime - t;
+		const phaseRegressed = PHASE_ORDER[this.phase] < PHASE_ORDER[prevPhase];
 		const rewound =
 			position.index !== prevIndex ||
-			PHASE_ORDER[this.phase] < PHASE_ORDER[prevPhase] ||
-			(this.phase === prevPhase && this.phaseElapsed < prevElapsed - 1e-6);
+			regress > REWIND_TOLERANCE_SECONDS ||
+			(phaseRegressed && regress > SYNC_TOLERANCE_SECONDS);
+
+		this.lastAppliedTime = t;
 		if (rewound) this.cycle++;
 	}
 

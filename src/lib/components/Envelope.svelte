@@ -1,23 +1,41 @@
 <script lang="ts">
+	interface Props {
+		heartColor?: string;
+		outlineColor?: string;
+		bodyColor?: string;
+		label?: string;
+		open?: boolean;
+		onclick?: (event: MouseEvent) => void;
+	}
+
 	let {
 		heartColor = '#E11D48',
 		outlineColor = '#F43F5E',
 		bodyColor = '#FFE4E6',
+		label = 'Letter',
+		open = false,
 		onclick
-	} = $props();
+	}: Props = $props();
 
-	let isHovered = $state(false);
+	const uid = $props.id();
+
+	let hovered = $state(false);
+	let focused = $state(false);
+
+	let active = $derived(hovered || focused || open);
 </script>
 
 <button
 	type="button"
 	class="relative flex h-64 w-64 cursor-pointer items-center justify-center border-none bg-transparent p-0 outline-none select-none"
-	onmouseenter={() => (isHovered = true)}
-	onmouseleave={() => (isHovered = false)}
+	onmouseenter={() => (hovered = true)}
+	onmouseleave={() => (hovered = false)}
 	{onclick}
-	aria-label="Sobre"
+	onfocus={(e) => (focused = e.currentTarget.matches(':focus-visible'))}
+	onblur={() => (focused = false)}
+	aria-label={label}
 >
-	<div class="relative h-50 w-50 transition-transform duration-300" class:scale-110={isHovered}>
+	<div class="relative h-50 w-50 transition-transform duration-300" class:scale-110={active}>
 		<!-- ======================================== -->
 		<!-- BODY -->
 		<!-- ======================================== -->
@@ -46,18 +64,17 @@
 		<!-- ======================================== -->
 		<!-- FLAP OPEN -->
 		<!-- ======================================== -->
-		<!-- FLAP OPEN -->
 		<svg
 			width="200"
 			height="200"
 			viewBox="0 0 200 200"
 			fill="none"
 			class="pointer-events-none absolute inset-0 z-10 transition-opacity duration-150 ease-in"
-			class:opacity-100={isHovered}
-			class:opacity-0={!isHovered}
+			class:opacity-100={active}
+			class:opacity-0={!active}
 			xmlns="http://www.w3.org/2000/svg"
 		>
-			<g clip-path="url(#clip0_113_741)">
+			<g clip-path="url(#{uid}-clip)">
 				<!-- corazón -->
 				<path
 					d="M122.102 33.0855C121.381 34.7543 120.342 36.2665 119.042 37.5375C117.742 38.8124 116.208 39.8255 114.526 40.5217C112.781 41.2466 110.909 41.6176 109.02 41.6132C106.369 41.6132 103.783 40.8874 101.535 39.5162C100.997 39.1883 100.486 38.828 100.003 38.4355C99.5186 38.828 99.0078 39.1883 98.4702 39.5162C96.2226 40.8874 93.6363 41.6132 90.9855 41.6132C89.0767 41.6132 87.227 41.2476 85.4795 40.5217C83.7912 39.8227 82.2695 38.8172 80.9629 37.5375C79.6616 36.268 78.6222 34.7554 77.9034 33.0855C77.1561 31.3487 76.7743 29.5044 76.7743 27.6064C76.7743 25.8159 77.1399 23.9501 77.8658 22.052C78.4734 20.4658 79.3445 18.8205 80.4575 17.159C82.2211 14.5297 84.6461 11.7875 87.6572 9.00762C92.647 4.3996 97.5883 1.21647 97.798 1.08742L99.0724 0.270129C99.6369 -0.0901244 100.363 -0.0901244 100.927 0.270129L102.202 1.08742C102.411 1.22185 107.347 4.3996 112.343 9.00762C115.354 11.7875 117.779 14.5297 119.542 17.159C120.655 18.8205 121.532 20.4658 122.134 22.052C122.86 23.9501 123.225 25.8159 123.225 27.6064C123.231 29.5044 122.849 31.3487 122.102 33.0855Z"
@@ -81,7 +98,7 @@
 			</g>
 
 			<defs>
-				<clipPath id="clip0_113_741">
+				<clipPath id="{uid}-clip">
 					<rect width="200" height="200" fill="white" />
 				</clipPath>
 			</defs>
@@ -96,10 +113,10 @@
 			viewBox="0 0 200 200"
 			fill="none"
 			class="absolute inset-0 z-20 transition-all duration-150 ease-in"
-			class:translate-y-3={!isHovered}
-			class:translate-y-0={isHovered}
-			class:opacity-100={isHovered}
-			class:opacity-0={!isHovered}
+			class:translate-y-3={!active}
+			class:translate-y-0={active}
+			class:opacity-100={active}
+			class:opacity-0={!active}
 			xmlns="http://www.w3.org/2000/svg"
 		>
 			<path
@@ -153,8 +170,8 @@
 			viewBox="0 0 200 200"
 			fill="none"
 			class="pointer-events-none absolute inset-0 z-40 transition-opacity duration-200 ease-out"
-			class:opacity-0={isHovered}
-			class:opacity-100={!isHovered}
+			class:opacity-0={active}
+			class:opacity-100={!active}
 			xmlns="http://www.w3.org/2000/svg"
 		>
 			<path
