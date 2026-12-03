@@ -27,7 +27,7 @@ function columnHeights(pile: PileGrid): number[] {
 }
 
 describe('PileGrid.reclaimRandomTops', () => {
-	it('conserva la cuenta y solo saca el grano más alto de cada columna', () => {
+	it('preserves the grain count and only removes the topmost grain from each column', () => {
 		const pile = pileWith(40, 60, 20);
 		const before = pile.grainCount;
 		const rowsBefore = Array.from({ length: pile.cols }, (_, c) => {
@@ -41,12 +41,15 @@ describe('PileGrid.reclaimRandomTops', () => {
 		expect(pile.grainCount).toBe(before - 300);
 
 		for (let c = 0; c < pile.cols; c++) {
-			const taken = got.filter((g) => g.col === c).map((g) => g.row).sort((a, b) => a - b);
+			const taken = got
+				.filter((g) => g.col === c)
+				.map((g) => g.row)
+				.sort((a, b) => a - b);
 			expect(taken).toEqual(rowsBefore[c].slice(0, taken.length));
 		}
 	});
 
-	it('no tiene sesgo hacia la izquierda (el recorte por filas sí)', () => {
+	it('does not favor the left side (unlike row-based removal)', () => {
 		const mean = (g: { col: number }[]) => g.reduce((s, x) => s + x.col, 0) / g.length;
 
 		const byRows = pileWith(100, 40, 10).reclaimGrains(60);
@@ -56,14 +59,14 @@ describe('PileGrid.reclaimRandomTops', () => {
 		expect(Math.abs(mean(random) - 50)).toBeLessThan(12);
 	});
 
-	it('si piden más de lo que hay, devuelve todo y deja la pila vacía', () => {
+	it('returns all available grains and leaves the pile empty when asked for more than it contains', () => {
 		const pile = pileWith(10, 10, 3);
 		expect(pile.reclaimRandomTops(1000)).toHaveLength(30);
 		expect(pile.grainCount).toBe(0);
 		expect(pile.reclaimRandomTops(5)).toEqual([]);
 	});
 
-	it('el resultado es irregular: no queda una capa pareja', () => {
+	it('produces an uneven profile instead of a perfectly flat layer', () => {
 		const pile = pileWith(100, 60, 30);
 		pile.reclaimRandomTops(1000);
 		const h = columnHeights(pile).filter((x) => x > 0);
@@ -71,8 +74,8 @@ describe('PileGrid.reclaimRandomTops', () => {
 	});
 });
 
-describe('PileGrid · saltos de repisa', () => {
-	it('el asentamiento sigue terminando y no pierde ni crea granos', () => {
+describe('PileGrid · shelf jumping', () => {
+	it('settling eventually completes without losing or creating grains', () => {
 		const rng = createRng(9);
 		const pile = new PileGrid(rng);
 		pile.resize(60, 80, 1);
@@ -89,12 +92,12 @@ describe('PileGrid · saltos de repisa', () => {
 	});
 });
 
-describe('FallingSystem · reutilización y dispersión', () => {
+describe('FallingSystem · reuse and distribution', () => {
 	function fill(sys: FallingSystem, n: number) {
 		for (let i = 0; i < n; i++) sys.spawn(i, 0, 0, 0);
 	}
 
-	it('takeRandom saca granos distintos, repartidos por todo el arreglo', () => {
+	it('takeRandom removes distinct grains from across the entire array', () => {
 		const sys = new FallingSystem(createRng(4));
 		fill(sys, 1000);
 		const xs: number[] = [];
@@ -106,14 +109,14 @@ describe('FallingSystem · reutilización y dispersión', () => {
 		expect(xs.some((x) => x >= 800)).toBe(true);
 	});
 
-	it('takeRandom no saca más de los que hay', () => {
+	it('takeRandom never removes more grains than are available', () => {
 		const sys = new FallingSystem(createRng(4));
 		fill(sys, 10);
 		expect(sys.takeRandom(50, [], [], [])).toBe(10);
 		expect(sys.count).toBe(0);
 	});
 
-	it('disperse reparte los aterrizajes en el tiempo y en el espacio', () => {
+	it('disperse spreads landings across both time and space', () => {
 		function landing(dispersed: boolean) {
 			const rng = createRng(2);
 			const sys = new FallingSystem(rng);
@@ -142,7 +145,7 @@ describe('FallingSystem · reutilización y dispersión', () => {
 	});
 });
 
-describe('SandSimulation · la arena cae en dunas, no en una losa', () => {
+describe('SandSimulation · sand forms dunes instead of a flat slab', () => {
 	const COLS = 120;
 	const ROWS = 260;
 
@@ -153,7 +156,15 @@ describe('SandSimulation · la arena cae en dunas, no en una losa', () => {
 				targets.push({ col, row, x: col * 2, y: row * 2, order: col / COLS });
 			}
 		}
-		return { lines: ['x'], fontSize: 10, lineHeight: 12, startY: 0, alignment: 'center', targets, charCount: 1 };
+		return {
+			lines: ['x'],
+			fontSize: 10,
+			lineHeight: 12,
+			startY: 0,
+			alignment: 'center',
+			targets,
+			charCount: 1
+		};
 	}
 
 	function finalProfile(seed: number, reducedMotion = false) {
@@ -176,7 +187,7 @@ describe('SandSimulation · la arena cae en dunas, no en una losa', () => {
 		return { cv: sd / mean, min: Math.min(...h), max: Math.max(...h), pile: sim.getStats().pile };
 	}
 
-	it('el relieve de la pila es claramente irregular (sin dunas sería casi plano, cv ≈ 0.03)', () => {
+	it('produces a clearly uneven pile profile (without dunes, the coefficient of variation would be close to 0.03)', () => {
 		for (const seed of [1, 2, 3, 4]) {
 			const p = finalProfile(seed);
 			expect(p.cv).toBeGreaterThan(0.12);
@@ -184,12 +195,12 @@ describe('SandSimulation · la arena cae en dunas, no en una losa', () => {
 		}
 	});
 
-	it('se conserva todo el grano', () => {
+	it('preserves all grains', () => {
 		const p = finalProfile(5);
 		expect(p.pile).toBe(layout(25).targets.length);
 	});
 
-	it('con movimiento reducido no hay arena ni dunas', () => {
+	it('does not produce sand or dunes when reduced motion is enabled', () => {
 		expect(finalProfile(1, true).pile).toBe(0);
 	});
 });
