@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clampTime, formatSpoken, formatTime, progressPercent } from '../audio/format';
+import { clampTime, formatDuration, formatSpoken, formatTime, parseDuration, progressPercent } from '../audio/format';
 
 describe('formatTime', () => {
 	it('formats m:ss', () => {
@@ -56,5 +56,55 @@ describe('progressPercent', () => {
 	it('no duration → 0', () => {
 		expect(progressPercent(10, 0)).toBe(0);
 		expect(progressPercent(Number.NaN, 100)).toBe(0);
+	});
+});
+
+describe('formatDuration', () => {
+	it('displays --:-- when the duration is unknown', () => {
+		for (const v of [0, -1, Number.NaN, Infinity]) expect(formatDuration(v)).toBe('--:--');
+	});
+
+	it('formats valid durations as m:ss', () => {
+		expect(formatDuration(289)).toBe('4:49');
+		expect(formatDuration(20)).toBe('0:20');
+	});
+});
+
+describe('parseDuration', () => {
+	it('accepts seconds as a number or string', () => {
+		expect(parseDuration(289)).toBe(289);
+		expect(parseDuration(289.5)).toBe(289.5);
+		expect(parseDuration('289')).toBe(289);
+		expect(parseDuration(' 12.5 ')).toBe(12.5);
+	});
+
+	it('accepts m:ss and h:mm:ss formats', () => {
+		expect(parseDuration('4:49')).toBe(289);
+		expect(parseDuration('04:49')).toBe(289);
+		expect(parseDuration('0:05')).toBe(5);
+		expect(parseDuration('1:02:03')).toBe(3723);
+		expect(parseDuration('4:49.5')).toBe(289.5);
+	});
+
+	it('returns undefined for missing or invalid values (the UI will display --:--)', () => {
+		for (const v of [
+			undefined,
+			null,
+			'',
+			'abc',
+			'4:5',
+			'4:60',
+			'1:75:00',
+			'-3',
+			0,
+			-5,
+			Number.NaN,
+			Infinity,
+			{},
+			[],
+			true
+		]) {
+			expect(parseDuration(v)).toBeUndefined();
+		}
 	});
 });
