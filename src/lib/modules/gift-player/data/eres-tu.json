@@ -1,673 +1,673 @@
 {
-    "version": 1,
-    "metadata": {
-        "title": "Eres tú",
-        "artist": "Peint",
-        "description": "La esperanza y calma que me transmites dia a dia",
-        "duration": "4:48"
-    },
-    "settings": {
-        "timing": {
-            "hold": 1
-        },
-        "physics": {
-            "gravity": 900,
-            "airResistance": 0.992,
-            "dispersion": 0.5
-        },
-        "appearance": {
-            "palette": "romantic",
-            "particleSize": 3
-        }
-    },
-    "sequence": [
-        {
-            "text": "Eres tú, tú-ru-ru",
-            "timing": {
-                "hold": 3,
-                "transition": 1
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "romantic",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "Eres tú, y tú, y tú, tú-ru-ru-ru",
-            "timing": {
-                "hold": 5
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "default",
-                    "particleSize": 3
-                }
-            }
-        },
-        {
-            "text": "Mmm, oh, oh",
-            "timing": {
-                "hold": 5
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "sunset",
-                    "particleSize": 3
-                }
-            }
-        },
-        {
-            "text": "Eres tú, yeah, tú-ru-ru-ru",
-            "timing": {
-                "hold": 4,
-                "transition": 3
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "default",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "La que me fascina",
-            "settings": {
-                "appearance": {
-                    "palette": "sunset",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "La que me domina",
-            "timing": {
-                "hold": 0.2
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "romantic",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "Mi mente se alinea cuando caminas",
-            "timing": {
-                "hold": 2
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "default",
-                    "particleSize": 3
-                }
-            }
-        },
-        {
-            "text": "Eres tú la calma y la ruina",
-            "timing": {
-                "hold": 2,
-                "transition": 1.8
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "romantic",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "La voz que suena",
-            "timing": {
-                "hold": 0.5,
-                "release": 0.5
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "sunset",
-                    "particleSize": 3
-                }
-            }
-        },
-        {
-            "text": "Cuando el alma suspira",
-            "timing": {
-                "hold": 2.5
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "default",
-                    "particleSize": 3
-                }
-            }
-        },
-        {
-            "text": "Tus ojos son fuego en la neblina",
-            "timing": {
-                "hold": 0.3
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "sunset",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "Tu risa me quema, me ilumina",
-            "timing": {
-                "hold": 1
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "romantic",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "Y si no estás, el mundo gira",
-            "timing": {
-                "hold": 1
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "default",
-                    "particleSize": 3
-                }
-            }
-        },
-        {
-            "text": "Pero sin rumbo, sin salida",
-            "timing": {
-                "hold": 1.5,
-                "transition": 1.5
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "sunset",
-                    "particleSize": 3
-                }
-            }
-        },
-        {
-            "text": "Eres tú (tú, y tú, y tú)",
-            "timing": {
-                "hold": 1.2
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "romantic",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "Tú-ru-ru-ru (tú, y tú, y tú)",
-            "timing": {
-                "hold": 0.5
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "default",
-                    "particleSize": 3
-                }
-            }
-        },
-        {
-            "text": "Eres tú (tú, y tú, y tú)",
-            "timing": {
-                "hold": 0.5
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "sunset",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "Tú-ru-ru-ru",
-            "timing": {
-                "hold": 0.8,
-                "transition": 0.2
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "default",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "Eres tú (tú, y tú, y tú)",
-            "timing": {
-                "hold": 1
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "romantic",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "Tú-ru-ru-ru (tú, y tú, y tú)",
-            "timing": {
-                "hold": 0.4
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "default",
-                    "particleSize": 3
-                }
-            }
-        },
-        {
-            "text": "Eres tú (tú, y tú, y tú)",
-            "timing": {
-                "hold": 0.4
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "sunset",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "Tú-ru-ru-ru",
-            "timing": {
-                "hold": 0.6,
-                "transition": 0.2
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "default",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "Eres tan perfecta",
-            "timing": {
-                "hold": 0.5
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "romantic",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "Tan sincera, tan real, que me desespera",
-            "timing": {
-                "hold": 1.8
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "sunset",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "Eres la razón por la que aún espero",
-            "timing": {
-                "hold": 0.8
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "romantic",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "La voz que suena cuando muero",
-            "timing": {
-                "hold": 0.5
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "default",
-                    "particleSize": 3
-                }
-            }
-        },
-        {
-            "text": "Eres tú la que me enciende por dentro",
-            "timing": {
-                "hold": 2.3,
-                "transition": 1.0
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "sunset",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "Eres tú mi mejor pensamiento",
-            "timing": {
-                "hold": 2.8,
-                "transition": 2.0
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "romantic",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "Tus besos saben a calma y a miedo",
-            "timing": {
-                "hold": 1.8
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "romantic",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "A promesas que aún no entiendo",
-            "timing": {
-                "hold": 0.5
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "sunset",
-                    "particleSize": 3
-                }
-            }
-        },
-        {
-            "text": "Tus abrazos detienen el tiempo",
-            "timing": {
-                "hold": 0.5
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "romantic",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "Y, en tus brazos, todo tiene sentido",
-            "timing": {
-                "hold": 0.8
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "default",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "Tu mirada tan profunda y clara",
-            "timing": {
-                "hold": 0.4
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "default",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "Rompe el ruido, calla el alma",
-            "timing": {
-                "hold": 0.4
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "romantic",
-                    "particleSize": 3
-                }
-            }
-        },
-        {
-            "text": "Y tu sonrisa, mi desgracia",
-            "timing": {
-                "hold": 0.4
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "sunset",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "Mi adicción, mi esperanza",
-            "timing": {
-                "hold": 1
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "romantic",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "(Ah, ah, ah)",
-            "timing": {
-                "hold": 0.1
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "default",
-                    "particleSize": 3
-                }
-            }
-        },
-        {
-            "text": "Solo tú (Ah, ah)",
-            "timing": {
-                "hold": 0.2
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "romantic",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "Tan solo tú (Ah, ah, ah)",
-            "timing": {
-                "hold": 0.8
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "sunset",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "Eres tú, yeah",
-            "timing": {
-                "hold": 2,
-                "transition": 28
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "romantic",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "Eres tú (la que) me domina, mi dopamina, mi medicina",
-            "timing": {
-                "hold": 6
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "romantic",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "Eres tú (la que) la que me ilumina, mi calma, mi herida",
-            "timing": {
-                "hold": 3
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "sunset",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "Más y más de ti (ti, ti)",
-            "timing": {
-                "hold": 0.5
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "romantic",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "De ti, de ti (ti, ti)",
-            "timing": {
-                "hold": 0.5
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "default",
-                    "particleSize": 3
-                }
-            }
-        },
-        {
-            "text": "Más y más de ti",
-            "timing": {
-                "hold": 0.1
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "sunset",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "Más, más, más, más de ti",
-            "timing": {
-                "hold": 0.8
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "romantic",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "De ti (tú, y tú, y tú)",
-            "timing": {
-                "hold": 1.4
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "default",
-                    "particleSize": 3
-                }
-            }
-        },
-        {
-            "text": "(Tú, y tú, y tú)",
-            "timing": {
-                "hold": 0.5
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "default",
-                    "particleSize": 3
-                }
-            }
-        },
-        {
-            "text": "Mucho más (tú, y tú, y tú)",
-            "timing": {
-                "hold": 1.8,
-                "transition": 1
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "sunset",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "Porque solo eres tú (tú, y tú, y tú)",
-            "timing": {
-                "hold": 1.8
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "romantic",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "Tan solo tú (tú, y tú, y tú)",
-            "timing": {
-                "hold": 1.2
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "sunset",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "Eres tú-ru-uh, tú-ru-ru-ru, tú, y tú, y tú, tú-ru",
-            "timing": {
-                "hold": 5.5
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "default",
-                    "particleSize": 3
-                }
-            }
-        },
-        {
-            "text": "Tan solo tú, solo tú, y nada más, tú, tú-ru-ru-ru",
-            "timing": {
-                "hold": 6,
-                "transition": 1.5
-            },
-            "settings": {
-                "appearance": {
-                    "palette": "romantic",
-                    "particleSize": 4
-                }
-            }
-        },
-        {
-            "text": "TE AMO MUCHO MI AMOOR"
-        }
-    ]
+	"version": 1,
+	"metadata": {
+		"title": "Eres tú",
+		"artist": "Peint",
+		"description": "La esperanza y calma que me transmites dia a dia",
+		"duration": "4:48"
+	},
+	"settings": {
+		"timing": {
+			"hold": 1
+		},
+		"physics": {
+			"gravity": 900,
+			"airResistance": 0.992,
+			"dispersion": 0.5
+		},
+		"appearance": {
+			"palette": "romantic",
+			"particleSize": 3
+		}
+	},
+	"sequence": [
+		{
+			"text": "Eres tú, tú-ru-ru",
+			"timing": {
+				"hold": 3,
+				"transition": 1
+			},
+			"settings": {
+				"appearance": {
+					"palette": "romantic",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "Eres tú, y tú, y tú, tú-ru-ru-ru",
+			"timing": {
+				"hold": 5
+			},
+			"settings": {
+				"appearance": {
+					"palette": "default",
+					"particleSize": 3
+				}
+			}
+		},
+		{
+			"text": "Mmm, oh, oh",
+			"timing": {
+				"hold": 5
+			},
+			"settings": {
+				"appearance": {
+					"palette": "sunset",
+					"particleSize": 3
+				}
+			}
+		},
+		{
+			"text": "Eres tú, yeah, tú-ru-ru-ru",
+			"timing": {
+				"hold": 4,
+				"transition": 3
+			},
+			"settings": {
+				"appearance": {
+					"palette": "default",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "La que me fascina",
+			"settings": {
+				"appearance": {
+					"palette": "sunset",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "La que me domina",
+			"timing": {
+				"hold": 0.2
+			},
+			"settings": {
+				"appearance": {
+					"palette": "romantic",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "Mi mente se alinea cuando caminas",
+			"timing": {
+				"hold": 2
+			},
+			"settings": {
+				"appearance": {
+					"palette": "default",
+					"particleSize": 3
+				}
+			}
+		},
+		{
+			"text": "Eres tú la calma y la ruina",
+			"timing": {
+				"hold": 2,
+				"transition": 1.8
+			},
+			"settings": {
+				"appearance": {
+					"palette": "romantic",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "La voz que suena",
+			"timing": {
+				"hold": 0.5,
+				"release": 0.5
+			},
+			"settings": {
+				"appearance": {
+					"palette": "sunset",
+					"particleSize": 3
+				}
+			}
+		},
+		{
+			"text": "Cuando el alma suspira",
+			"timing": {
+				"hold": 2.5
+			},
+			"settings": {
+				"appearance": {
+					"palette": "default",
+					"particleSize": 3
+				}
+			}
+		},
+		{
+			"text": "Tus ojos son fuego en la neblina",
+			"timing": {
+				"hold": 0.3
+			},
+			"settings": {
+				"appearance": {
+					"palette": "sunset",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "Tu risa me quema, me ilumina",
+			"timing": {
+				"hold": 1
+			},
+			"settings": {
+				"appearance": {
+					"palette": "romantic",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "Y si no estás, el mundo gira",
+			"timing": {
+				"hold": 1
+			},
+			"settings": {
+				"appearance": {
+					"palette": "default",
+					"particleSize": 3
+				}
+			}
+		},
+		{
+			"text": "Pero sin rumbo, sin salida",
+			"timing": {
+				"hold": 1.5,
+				"transition": 1.5
+			},
+			"settings": {
+				"appearance": {
+					"palette": "sunset",
+					"particleSize": 3
+				}
+			}
+		},
+		{
+			"text": "Eres tú (tú, y tú, y tú)",
+			"timing": {
+				"hold": 1.2
+			},
+			"settings": {
+				"appearance": {
+					"palette": "romantic",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "Tú-ru-ru-ru (tú, y tú, y tú)",
+			"timing": {
+				"hold": 0.5
+			},
+			"settings": {
+				"appearance": {
+					"palette": "default",
+					"particleSize": 3
+				}
+			}
+		},
+		{
+			"text": "Eres tú (tú, y tú, y tú)",
+			"timing": {
+				"hold": 0.5
+			},
+			"settings": {
+				"appearance": {
+					"palette": "sunset",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "Tú-ru-ru-ru",
+			"timing": {
+				"hold": 0.8,
+				"transition": 0.2
+			},
+			"settings": {
+				"appearance": {
+					"palette": "default",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "Eres tú (tú, y tú, y tú)",
+			"timing": {
+				"hold": 1
+			},
+			"settings": {
+				"appearance": {
+					"palette": "romantic",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "Tú-ru-ru-ru (tú, y tú, y tú)",
+			"timing": {
+				"hold": 0.4
+			},
+			"settings": {
+				"appearance": {
+					"palette": "default",
+					"particleSize": 3
+				}
+			}
+		},
+		{
+			"text": "Eres tú (tú, y tú, y tú)",
+			"timing": {
+				"hold": 0.4
+			},
+			"settings": {
+				"appearance": {
+					"palette": "sunset",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "Tú-ru-ru-ru",
+			"timing": {
+				"hold": 0.6,
+				"transition": 0.2
+			},
+			"settings": {
+				"appearance": {
+					"palette": "default",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "Eres tan perfecta",
+			"timing": {
+				"hold": 0.5
+			},
+			"settings": {
+				"appearance": {
+					"palette": "romantic",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "Tan sincera, tan real, que me desespera",
+			"timing": {
+				"hold": 1.8
+			},
+			"settings": {
+				"appearance": {
+					"palette": "sunset",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "Eres la razón por la que aún espero",
+			"timing": {
+				"hold": 0.8
+			},
+			"settings": {
+				"appearance": {
+					"palette": "romantic",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "La voz que suena cuando muero",
+			"timing": {
+				"hold": 0.5
+			},
+			"settings": {
+				"appearance": {
+					"palette": "default",
+					"particleSize": 3
+				}
+			}
+		},
+		{
+			"text": "Eres tú la que me enciende por dentro",
+			"timing": {
+				"hold": 2.3,
+				"transition": 1.0
+			},
+			"settings": {
+				"appearance": {
+					"palette": "sunset",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "Eres tú mi mejor pensamiento",
+			"timing": {
+				"hold": 2.8,
+				"transition": 2.0
+			},
+			"settings": {
+				"appearance": {
+					"palette": "romantic",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "Tus besos saben a calma y a miedo",
+			"timing": {
+				"hold": 1.8
+			},
+			"settings": {
+				"appearance": {
+					"palette": "romantic",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "A promesas que aún no entiendo",
+			"timing": {
+				"hold": 0.5
+			},
+			"settings": {
+				"appearance": {
+					"palette": "sunset",
+					"particleSize": 3
+				}
+			}
+		},
+		{
+			"text": "Tus abrazos detienen el tiempo",
+			"timing": {
+				"hold": 0.5
+			},
+			"settings": {
+				"appearance": {
+					"palette": "romantic",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "Y, en tus brazos, todo tiene sentido",
+			"timing": {
+				"hold": 0.8
+			},
+			"settings": {
+				"appearance": {
+					"palette": "default",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "Tu mirada tan profunda y clara",
+			"timing": {
+				"hold": 0.4
+			},
+			"settings": {
+				"appearance": {
+					"palette": "default",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "Rompe el ruido, calla el alma",
+			"timing": {
+				"hold": 0.4
+			},
+			"settings": {
+				"appearance": {
+					"palette": "romantic",
+					"particleSize": 3
+				}
+			}
+		},
+		{
+			"text": "Y tu sonrisa, mi desgracia",
+			"timing": {
+				"hold": 0.4
+			},
+			"settings": {
+				"appearance": {
+					"palette": "sunset",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "Mi adicción, mi esperanza",
+			"timing": {
+				"hold": 1
+			},
+			"settings": {
+				"appearance": {
+					"palette": "romantic",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "(Ah, ah, ah)",
+			"timing": {
+				"hold": 0.1
+			},
+			"settings": {
+				"appearance": {
+					"palette": "default",
+					"particleSize": 3
+				}
+			}
+		},
+		{
+			"text": "Solo tú (Ah, ah)",
+			"timing": {
+				"hold": 0.2
+			},
+			"settings": {
+				"appearance": {
+					"palette": "romantic",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "Tan solo tú (Ah, ah, ah)",
+			"timing": {
+				"hold": 0.8
+			},
+			"settings": {
+				"appearance": {
+					"palette": "sunset",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "Eres tú, yeah",
+			"timing": {
+				"hold": 2,
+				"transition": 28
+			},
+			"settings": {
+				"appearance": {
+					"palette": "romantic",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "Eres tú (la que) me domina, mi dopamina, mi medicina",
+			"timing": {
+				"hold": 6
+			},
+			"settings": {
+				"appearance": {
+					"palette": "romantic",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "Eres tú (la que) la que me ilumina, mi calma, mi herida",
+			"timing": {
+				"hold": 3
+			},
+			"settings": {
+				"appearance": {
+					"palette": "sunset",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "Más y más de ti (ti, ti)",
+			"timing": {
+				"hold": 0.5
+			},
+			"settings": {
+				"appearance": {
+					"palette": "romantic",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "De ti, de ti (ti, ti)",
+			"timing": {
+				"hold": 0.5
+			},
+			"settings": {
+				"appearance": {
+					"palette": "default",
+					"particleSize": 3
+				}
+			}
+		},
+		{
+			"text": "Más y más de ti",
+			"timing": {
+				"hold": 0.1
+			},
+			"settings": {
+				"appearance": {
+					"palette": "sunset",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "Más, más, más, más de ti",
+			"timing": {
+				"hold": 0.8
+			},
+			"settings": {
+				"appearance": {
+					"palette": "romantic",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "De ti (tú, y tú, y tú)",
+			"timing": {
+				"hold": 1.4
+			},
+			"settings": {
+				"appearance": {
+					"palette": "default",
+					"particleSize": 3
+				}
+			}
+		},
+		{
+			"text": "(Tú, y tú, y tú)",
+			"timing": {
+				"hold": 0.5
+			},
+			"settings": {
+				"appearance": {
+					"palette": "default",
+					"particleSize": 3
+				}
+			}
+		},
+		{
+			"text": "Mucho más (tú, y tú, y tú)",
+			"timing": {
+				"hold": 1.8,
+				"transition": 1
+			},
+			"settings": {
+				"appearance": {
+					"palette": "sunset",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "Porque solo eres tú (tú, y tú, y tú)",
+			"timing": {
+				"hold": 1.8
+			},
+			"settings": {
+				"appearance": {
+					"palette": "romantic",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "Tan solo tú (tú, y tú, y tú)",
+			"timing": {
+				"hold": 1.2
+			},
+			"settings": {
+				"appearance": {
+					"palette": "sunset",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "Eres tú-ru-uh, tú-ru-ru-ru, tú, y tú, y tú, tú-ru",
+			"timing": {
+				"hold": 5.5
+			},
+			"settings": {
+				"appearance": {
+					"palette": "default",
+					"particleSize": 3
+				}
+			}
+		},
+		{
+			"text": "Tan solo tú, solo tú, y nada más, tú, tú-ru-ru-ru",
+			"timing": {
+				"hold": 6,
+				"transition": 1.5
+			},
+			"settings": {
+				"appearance": {
+					"palette": "romantic",
+					"particleSize": 4
+				}
+			}
+		},
+		{
+			"text": "TE AMO MUCHO MI AMOOR"
+		}
+	]
 }

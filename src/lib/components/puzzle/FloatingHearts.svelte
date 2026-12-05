@@ -19,17 +19,14 @@
 	let timers: ReturnType<typeof setTimeout>[] = [];
 
 	function burst(amount: number) {
-		const batch = Array.from(
-			{ length: amount },
-			(): Particle => ({
-				id: nextId++,
-				x: 5 + Math.random() * 90,
-				size: 16 + Math.random() * 22,
-				delay: Math.random() * 0.5,
-				drift: -40 + Math.random() * 80,
-				color: colors[Math.floor(Math.random() * colors.length)]
-			})
-		);
+		const batch = Array.from({ length: amount }, (): Particle => ({
+			id: nextId++,
+			x: 5 + Math.random() * 90,
+			size: 16 + Math.random() * 22,
+			delay: Math.random() * 0.5,
+			drift: -40 + Math.random() * 80,
+			color: colors[Math.floor(Math.random() * colors.length)]
+		}));
 
 		particles = [...particles, ...batch];
 

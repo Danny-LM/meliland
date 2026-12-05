@@ -1,42 +1,42 @@
 {
-    "version": 1,
-    "metadata": {
-        "title": "Nuestra canción",
-        "artist": "Artista",
-        "description": "Una canción especial",
-        "duration": "4:48"
-    },
-    "settings": {
-        "physics": {
-            "gravity": 900,
-            "airResistance": 0.992,
-            "dispersion": 1.2
-        },
-        "appearance": {
-            "palette": "romantic",
-            "particleSize": 3
-        }
-    },
-    "sequence": [
-        {
-            "text": "Te estoy correteando"
-        },
-        {
-            "text": "Ya sal de mi mente",
-            "timing": {
-                "hold": 4
-            },
-            "settings": {
-                "physics": {
-                    "gravity": 1200
-                },
-                "appearance": {
-                    "palette": "sunset"
-                }
-            }
-        },
-        {
-            "text": "Que te quiero ver"
-        }
-    ]
+	"version": 1,
+	"metadata": {
+		"title": "Nuestra canción",
+		"artist": "Artista",
+		"description": "Una canción especial",
+		"duration": "4:48"
+	},
+	"settings": {
+		"physics": {
+			"gravity": 900,
+			"airResistance": 0.992,
+			"dispersion": 1.2
+		},
+		"appearance": {
+			"palette": "romantic",
+			"particleSize": 3
+		}
+	},
+	"sequence": [
+		{
+			"text": "Te estoy correteando"
+		},
+		{
+			"text": "Ya sal de mi mente",
+			"timing": {
+				"hold": 4
+			},
+			"settings": {
+				"physics": {
+					"gravity": 1200
+				},
+				"appearance": {
+					"palette": "sunset"
+				}
+			}
+		},
+		{
+			"text": "Que te quiero ver"
+		}
+	]
 }

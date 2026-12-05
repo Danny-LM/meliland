@@ -15,7 +15,7 @@
 	onMount(() => (mounted = true));
 </script>
 
-<div class="min-h-8 mb-6">
+<div class="mb-6 min-h-8">
 	{#key revealText}
 		<p
 			in:fade={{ duration: 500 }}

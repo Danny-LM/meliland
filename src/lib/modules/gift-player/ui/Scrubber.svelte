@@ -15,7 +15,7 @@
 		value,
 		max,
 		disabled = false,
-		label = 'Song Progress',
+		label = 'Song progress',
 		onScrub,
 		onCommit,
 		onCancel
@@ -32,7 +32,7 @@
 	{value}
 	{disabled}
 	aria-label={label}
-	aria-valuetext={max > 0 ? `${formatSpoken(value)} de ${formatSpoken(max)}` : 'Unknown Duration'}
+	aria-valuetext={max > 0 ? `${formatSpoken(value)} de ${formatSpoken(max)}` : 'Unknown duration'}
 	style="--progress: {percent}%"
 	class="scrubber"
 	oninput={(e) => onScrub(Number(e.currentTarget.value))}
@@ -43,6 +43,10 @@
 
 <style>
 	.scrubber {
+		--fill: var(--gp-text, #fff);
+		--track: var(--gp-track, #4a3a57);
+		--thumb-scale: 0;
+
 		-webkit-appearance: none;
 		appearance: none;
 		width: 100%;
@@ -53,62 +57,82 @@
 		touch-action: pan-y;
 		border-radius: 9999px;
 	}
+
+	.scrubber:hover,
+	.scrubber:focus-visible,
+	.scrubber:active {
+		--fill: var(--gp-pink, #ffb6d9);
+		--thumb-scale: 1;
+	}
+
+	@media (hover: none) {
+		.scrubber {
+			--thumb-scale: 1;
+		}
+	}
+
 	.scrubber:disabled {
 		cursor: default;
 		opacity: 0.5;
+		--thumb-scale: 0;
+		--fill: var(--gp-text, #fff);
 	}
+
 	.scrubber:focus-visible {
-		outline: 2px solid #f9a8d4;
+		outline: 2px solid var(--gp-pink, #ffb6d9);
 		outline-offset: 2px;
 	}
 
 	.scrubber::-webkit-slider-runnable-track {
-		height: 6px;
+		height: 4px;
 		border-radius: 9999px;
 		background: linear-gradient(
 			to right,
-			#f9a8d4 0%,
-			#c084fc var(--progress),
-			rgba(216, 180, 254, 0.2) var(--progress),
-			rgba(216, 180, 254, 0.2) 100%
+			var(--fill) 0%,
+			var(--fill) var(--progress),
+			var(--track) var(--progress),
+			var(--track) 100%
 		);
 	}
 	.scrubber::-webkit-slider-thumb {
 		-webkit-appearance: none;
 		appearance: none;
-		width: 14px;
-		height: 14px;
+		width: 12px;
+		height: 12px;
 		margin-top: -4px;
+		border: none;
 		border-radius: 9999px;
-		background: #fdf2f8;
-		box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.35);
+		background: var(--gp-text, #fff);
+		box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+		transform: scale(var(--thumb-scale));
 	}
 
 	.scrubber::-moz-range-track {
-		height: 6px;
+		height: 4px;
 		border-radius: 9999px;
-		background: rgba(216, 180, 254, 0.2);
+		background: var(--track);
 	}
 	.scrubber::-moz-range-progress {
-		height: 6px;
+		height: 4px;
 		border-radius: 9999px;
-		background: linear-gradient(to right, #f9a8d4, #c084fc);
+		background: var(--fill);
 	}
 	.scrubber::-moz-range-thumb {
-		width: 14px;
-		height: 14px;
+		width: 12px;
+		height: 12px;
 		border: none;
 		border-radius: 9999px;
-		background: #fdf2f8;
-		box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.35);
+		background: var(--gp-text, #fff);
+		box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+		transform: scale(var(--thumb-scale));
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
 		.scrubber::-webkit-slider-thumb {
 			transition: transform 120ms;
 		}
-		.scrubber:active::-webkit-slider-thumb {
-			transform: scale(1.25);
+		.scrubber::-moz-range-thumb {
+			transition: transform 120ms;
 		}
 	}
 </style>

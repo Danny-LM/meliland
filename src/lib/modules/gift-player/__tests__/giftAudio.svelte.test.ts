@@ -25,6 +25,7 @@ function mount(opts: { persist?: boolean; loop?: boolean; config?: GiftAudioConf
 }
 
 function unmount() {
+	flushSync();
 	cleanup?.();
 	cleanup = null;
 	flushSync();

@@ -62,7 +62,7 @@ export class FallingSystem implements ParticleBuffers {
 	public disperse(spread: number, brakeMin: number): void {
 		const s = Math.max(0, spread);
 		const b = Math.min(1, Math.max(0, brakeMin));
-		
+
 		for (let i = 0; i < this.count; i++) {
 			this.vx[i] += this.rng.range(-s, s);
 			this.vy[i] *= this.rng.range(b, 1);

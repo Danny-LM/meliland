@@ -6,7 +6,7 @@ export default defineConfig({
 	plugins: [svelte()],
 	resolve: {
 		alias: { $lib: fileURLToPath(new URL('./src/lib', import.meta.url)) },
-		conditions: ["browser"]
+		conditions: ['browser']
 	},
 	test: {
 		environment: 'node',

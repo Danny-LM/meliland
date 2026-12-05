@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { formatTime } from '../audio/format';
+	import Icon from '$lib/components/ui/Icon.svelte';
+	import { formatDuration, formatTime } from '../audio/format';
 	import type { GiftAudioConfig } from '../types';
-	import PlayerIcon from './PlayerIcon.svelte';
+	import IconButton from './IconButton.svelte';
 	import Scrubber from './Scrubber.svelte';
 
 	interface Props {
@@ -13,14 +14,17 @@
 		duration: number;
 		canSeek: boolean;
 		stepSeconds?: number;
+		liked: boolean;
 		isLetterOpen: boolean;
 		onTogglePlay: () => void;
 		onScrub: (seconds: number) => void;
 		onCommit: (seconds: number) => void;
 		onCancelScrub?: () => void;
+		onRestart: () => void;
 		onStepBack: () => void;
 		onStepForward: () => void;
-		onToggleLetter: () => void;
+		onToggleLike: () => void;
+		onOpenLetter: () => void;
 	}
 
 	let {
@@ -32,126 +36,152 @@
 		duration,
 		canSeek,
 		stepSeconds = 10,
+		liked,
 		isLetterOpen,
 		onTogglePlay,
 		onScrub,
 		onCommit,
 		onCancelScrub,
+		onRestart,
 		onStepBack,
 		onStepForward,
-		onToggleLetter
+		onToggleLike,
+		onOpenLetter
 	}: Props = $props();
-
-	const focusRing =
-		'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-300';
 </script>
 
 <div
-	class="w-full max-w-xl rounded-3xl border border-pink-300/20 bg-[#171122]/85 p-3.5 text-pink-50 shadow-2xl shadow-purple-950/50 backdrop-blur-xl sm:p-4"
+	class="mx-auto grid w-full max-w-350 grid-cols-1 items-center gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] md:gap-6"
 >
-	<div class="flex items-center justify-between gap-3">
-		<div class="flex min-w-0 items-center gap-3">
+	<!-- SONG -->
+	<div class="flex min-w-0 items-center gap-3">
+		<div class="hidden md:block">
 			{#if audio.coverImage}
 				<img
 					src={audio.coverImage}
 					alt=""
-					class="h-11 w-11 shrink-0 rounded-2xl border border-pink-300/25 object-cover"
+					class="h-14 w-14 shrink-0 rounded-md object-cover shadow-lg shadow-black/40"
 				/>
 			{:else}
 				<div
-					class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-pink-300/25 bg-linear-to-br from-pink-400/25 via-fuchsia-400/20 to-purple-500/30 text-sm font-semibold text-pink-200 shadow-inner"
+					class="flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-linear-to-br from-(--gp-purple) to-(--gp-pink) text-(--gp-bg) shadow-lg shadow-black/40"
 					aria-hidden="true"
 				>
-					♪
+					<Icon name="music-note" size={26} />
 				</div>
 			{/if}
-
-			<div class="min-w-0">
-				<p class="truncate text-sm font-semibold tracking-tight text-pink-50 sm:text-base">
-					{audio.songName}
-				</p>
-				<p class="truncate text-xs text-purple-200/75">{audio.artist}</p>
-			</div>
 		</div>
 
+		<div class="min-w-0 flex-1 md:flex-initial">
+			<p
+				class="truncate text-xl font-bold tracking-tight text-(--gp-text) md:text-sm md:font-semibold"
+			>
+				{audio.songName}
+			</p>
+			<p class="truncate text-sm text-(--gp-muted) md:text-xs">{audio.artist}</p>
+		</div>
+
+		<IconButton
+			label={liked ? 'Quitar de me gusta' : 'Me gusta'}
+			pressed={liked}
+			onclick={onToggleLike}
+			class={liked ? 'text-(--gp-pink)! hover:brightness-110' : ''}
+		>
+			<Icon name={liked ? 'heart-filled' : 'heart'} size={24} />
+		</IconButton>
+	</div>
+
+	<!-- CONTROLS -->
+	<div class="flex min-w-0 flex-col-reverse gap-2 md:flex-col md:gap-1">
+		<div class="flex items-center justify-center gap-1 sm:gap-3">
+			<IconButton label="Volver al inicio" onclick={onRestart} disabled={!canSeek}>
+				<Icon name="skip-back" size={24} />
+			</IconButton>
+
+			<IconButton
+				label="Retroceder {stepSeconds} segundos"
+				onclick={onStepBack}
+				disabled={!canSeek}
+			>
+				<Icon name="rewind-10" size={28} />
+			</IconButton>
+
+			<button
+				type="button"
+				onclick={onTogglePlay}
+				aria-label={playing ? 'Pausar canción' : 'Reproducir canción'}
+				aria-busy={buffering}
+				class="relative mx-1 flex h-16 w-16 shrink-0 cursor-pointer items-center justify-center rounded-full bg-(--gp-pink) text-(--gp-bg) shadow-(--gp-purple)/40 shadow-lg transition hover:scale-105 hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--gp-pink) active:scale-95 md:h-12 md:w-12"
+			>
+				{#if buffering}
+					<span
+						class="pointer-events-none absolute -inset-1 rounded-full border-2 border-(--gp-text)/80 border-t-transparent motion-safe:animate-spin"
+						aria-hidden="true"
+					></span>
+				{/if}
+
+				<Icon name={playing ? 'pause' : 'play'} size={30} class="md:h-6 md:w-6" />
+			</button>
+
+			<IconButton
+				label="Adelantar {stepSeconds} segundos"
+				onclick={onStepForward}
+				disabled={!canSeek}
+			>
+				<Icon name="forward-10" size={28} />
+			</IconButton>
+
+			<span class="h-11 w-11 shrink-0" aria-hidden="true"></span>
+		</div>
+
+		<div class="grid grid-cols-2 items-center gap-x-3 md:grid-cols-[auto_minmax(0,1fr)_auto]">
+			<div class="col-span-2 md:col-span-1 md:col-start-2 md:row-start-1">
+				<Scrubber
+					value={currentTime}
+					max={duration}
+					disabled={!canSeek}
+					{onScrub}
+					{onCommit}
+					onCancel={onCancelScrub}
+				/>
+			</div>
+
+			<span
+				class="row-start-2 text-xs text-(--gp-muted) tabular-nums md:col-start-1 md:row-start-1 md:w-10 md:text-right"
+			>
+				{formatTime(currentTime)}
+			</span>
+			<span
+				class="col-start-2 row-start-2 text-right text-xs text-(--gp-muted) tabular-nums md:col-start-3 md:row-start-1 md:w-10 md:text-left"
+			>
+				{formatDuration(duration)}
+			</span>
+		</div>
+
+		{#if failed}
+			<p
+				role="alert"
+				class="flex items-center justify-center gap-1.5 text-center text-xs text-(--gp-pink)"
+			>
+				<Icon name="alert-circle" size={16} class="shrink-0" />
+				No se pudo cargar la canción. Revisa tu conexión e inténtalo otra vez.
+			</p>
+		{/if}
+	</div>
+
+	<!-- LETTER -->
+	<div class="flex md:justify-end">
 		<button
 			type="button"
-			onclick={onToggleLetter}
+			onclick={onOpenLetter}
 			aria-haspopup="dialog"
 			aria-expanded={isLetterOpen}
-			class="min-h-9 shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all active:scale-95 {focusRing} {isLetterOpen
-				? 'border-pink-300/50 bg-pink-300/20 text-pink-100 shadow-sm shadow-pink-500/20'
-				: 'border-purple-300/25 bg-purple-400/10 text-purple-100 hover:border-pink-300/40 hover:bg-pink-400/15'}"
+			class="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full border px-5 text-sm font-semibold text-(--gp-text) transition hover:border-(--gp-pink)/70 hover:bg-(--gp-purple)/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--gp-pink) active:scale-95 md:w-auto {isLetterOpen
+				? 'border-(--gp-pink)/70 bg-(--gp-purple)/25'
+				: 'border-(--gp-purple)/60 bg-(--gp-purple)/10'}"
 		>
-			{isLetterOpen ? 'Close letter' : 'Open letter'}
-		</button>
-	</div>
-
-	<div class="mt-2 flex items-center gap-2.5">
-		<span class="w-10 text-right text-[11px] text-purple-200/70 tabular-nums">
-			{formatTime(currentTime)}
-		</span>
-
-		<div class="flex-1">
-			<Scrubber
-				value={currentTime}
-				max={duration}
-				disabled={!canSeek}
-				{onScrub}
-				{onCommit}
-				onCancel={onCancelScrub}
-			/>
-		</div>
-
-		<span class="w-10 text-[11px] text-purple-200/70 tabular-nums">{formatTime(duration)}</span>
-	</div>
-
-	{#if failed}
-		<p role="alert" class="mt-1 text-center text-xs text-rose-300">
-			The song couldn't be loaded. Check your connection and try again
-		</p>
-	{/if}
-
-	<div class="mt-1.5 flex items-center justify-center gap-5">
-		<button
-			type="button"
-			onclick={onStepBack}
-			disabled={!canSeek}
-			aria-label="Skip back {stepSeconds} seconds"
-			class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-purple-200/80 transition hover:bg-purple-400/15 hover:text-pink-100 active:scale-90 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent {focusRing}"
-		>
-			<PlayerIcon name="back" glyph="«10" size={18} class="text-xs tracking-tighter" />
-		</button>
-
-		<button
-			type="button"
-			onclick={onTogglePlay}
-			aria-label={playing ? 'Pause song' : 'Play song'}
-			aria-busy={buffering}
-			class="relative flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-linear-to-tr from-pink-400 to-purple-400 text-[#160f24] shadow-lg shadow-pink-500/25 transition hover:brightness-105 active:scale-95 {focusRing}"
-		>
-			{#if buffering}
-				<span
-					class="pointer-events-none absolute inset-0 rounded-full border-2 border-white/80 border-t-transparent motion-safe:animate-spin"
-					aria-hidden="true"
-				></span>
-			{/if}
-
-			{#if playing}
-				<PlayerIcon name="pause" glyph="❚❚" size={22} class="text-sm" />
-			{:else}
-				<PlayerIcon name="play" glyph="►" size={22} class="translate-x-0.5 text-sm" />
-			{/if}
-		</button>
-
-		<button
-			type="button"
-			onclick={onStepForward}
-			disabled={!canSeek}
-			aria-label="Skip forward {stepSeconds} seconds"
-			class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-purple-200/80 transition hover:bg-purple-400/15 hover:text-pink-100 active:scale-90 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent {focusRing}"
-		>
-			<PlayerIcon name="forward" glyph="10»" size={18} class="text-xs tracking-tighter" />
+			<Icon name="mail" size={20} class="text-(--gp-pink)" />
+			Abrir carta
 		</button>
 	</div>
 </div>

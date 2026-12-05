@@ -1,5 +1,5 @@
-import type { ResolvedSong } from "../types/song";
-import { isPlainObject } from "./issues";
+import type { ResolvedSong } from '../types/song';
+import { isPlainObject } from './issues';
 
 export function isResolvedSong(value: unknown): value is ResolvedSong {
 	if (!isPlainObject(value)) return false;

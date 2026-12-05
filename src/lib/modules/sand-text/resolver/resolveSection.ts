@@ -1,6 +1,6 @@
-import type { ValidationIssue } from "../types/song";
-import { validateField } from "./fields";
-import type { SectionSpec } from "./specs";
+import type { ValidationIssue } from '../types/song';
+import { validateField } from './fields';
+import type { SectionSpec } from './specs';
 
 export interface SectionLayer {
 	data: Record<string, unknown> | undefined;

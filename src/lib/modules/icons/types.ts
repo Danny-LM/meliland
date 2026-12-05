@@ -7,6 +7,4 @@ export interface IconDefinition {
 	hasInternalIds: boolean;
 }
 
-export type ParseResult =
-    | { ok: true; icon: IconDefinition }
-    | { ok: false; reason: string };
+export type ParseResult = { ok: true; icon: IconDefinition } | { ok: false; reason: string };

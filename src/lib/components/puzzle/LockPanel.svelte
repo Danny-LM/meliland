@@ -23,10 +23,10 @@
 	} = $props();
 
 	const stepTexts = [
-		"Lista amor? toca el primer cora :D",
-		"Increible mi niña, ahora el segundo cora :D",
-		"Ya casiii mi hemosha, solo el ultimo cora :D"
-	]
+		'Lista amor? toca el primer cora :D',
+		'Increible mi niña, ahora el segundo cora :D',
+		'Ya casiii mi hemosha, solo el ultimo cora :D'
+	];
 </script>
 
 <section class="card-lock mt-10 flex w-full flex-col items-center" class:shake={lockShake}>
@@ -52,12 +52,7 @@
 
 		<div class="mt-6 flex items-center justify-center gap-4">
 			{#each phases as phase, i (phase.id)}
-				<HeartButton
-					{phase}
-					index={i}
-					status={statusOf(i)}
-					onOpen={onOpenPhase}
-				/>
+				<HeartButton {phase} index={i} status={statusOf(i)} onOpen={onOpenPhase} />
 			{/each}
 		</div>
 	</div>

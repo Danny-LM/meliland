@@ -33,13 +33,13 @@ export function parseDuration(value: unknown): number | undefined {
 }
 
 export function formatSpoken(seconds: number): string {
-	if (!Number.isFinite(seconds) || seconds < 0) return '0 segundos';
+	if (!Number.isFinite(seconds) || seconds < 0) return '0 seconds';
 	const total = Math.floor(seconds);
 	const mins = Math.floor(total / 60);
 	const secs = total % 60;
 	const parts: string[] = [];
-	if (mins > 0) parts.push(`${mins} ${mins === 1 ? 'minuto' : 'minutos'}`);
-	if (secs > 0 || mins === 0) parts.push(`${secs} ${secs === 1 ? 'segundo' : 'segundos'}`);
+	if (mins > 0) parts.push(`${mins} ${mins === 1 ? 'minute' : 'minutes'}`);
+	if (secs > 0 || mins === 0) parts.push(`${secs} ${secs === 1 ? 'second' : 'seconds'}`);
 
 	return parts.join(' ');
 }

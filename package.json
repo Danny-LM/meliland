@@ -9,6 +9,7 @@
 		"test": "vitest run",
 		"test:icons": "vitest run src/lib/modules/icons/",
 		"test:sand": "vitest run src/lib/modules/sand-text/",
+		"test:player": "vitest run src/lib/modules/gift-player",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",

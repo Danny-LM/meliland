@@ -12,12 +12,12 @@
 	const game = createPuzzleState(phases);
 
 	let burstKey = $state(0);
-    let burstCount = $state(14);
+	let burstCount = $state(14);
 
-    function celebrate(count = 14) {
-        burstCount = count;
-        burstKey += 1;
-    }
+	function celebrate(count = 14) {
+		burstCount = count;
+		burstKey += 1;
+	}
 
 	function closeQuestion() {
 		const shouldCelebrate = game.closeSession();
@@ -97,10 +97,7 @@
 {/if}
 
 {#if game.letterOpen}
-	<LetterModal
-		letter={letter}
-		onClose={game.closeLetter}
-	/>
+	<LetterModal {letter} onClose={game.closeLetter} />
 {/if}
 
-<FloatingHearts burstKey={burstKey} count={burstCount} />
+<FloatingHearts {burstKey} count={burstCount} />

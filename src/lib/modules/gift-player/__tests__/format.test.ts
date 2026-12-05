@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { clampTime, formatDuration, formatSpoken, formatTime, parseDuration, progressPercent } from '../audio/format';
+import {
+	clampTime,
+	formatDuration,
+	formatSpoken,
+	formatTime,
+	parseDuration,
+	progressPercent
+} from '../audio/format';
 
 describe('formatTime', () => {
 	it('formats m:ss', () => {

@@ -22,8 +22,14 @@ describe('Sequencer (sequential)', () => {
 		}
 
 		expect(phases).toEqual([
-			'build', 'hold', 'hold', 'release', 'release',
-			'transition', 'transition', 'build'
+			'build',
+			'hold',
+			'hold',
+			'release',
+			'release',
+			'transition',
+			'transition',
+			'build'
 		]);
 	});
 

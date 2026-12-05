@@ -1,5 +1,5 @@
 import { matchesAnswer } from '$lib/utils/normalize-answer';
-import { wrongMessages } from "$lib/data/puzzle";
+import { wrongMessages } from '$lib/data/puzzle';
 import type { Phase } from '$lib/data/puzzle';
 
 export type PhaseStatus = 'locked' | 'available' | 'done';
@@ -116,9 +116,7 @@ export function createPuzzleState(phases: Phase[]) {
 
 	function restoreProgress() {
 		try {
-			const saved: unknown = JSON.parse(
-				localStorage.getItem(STORAGE_KEY) ?? 'null'
-			);
+			const saved: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
 
 			if (
 				Array.isArray(saved) &&
@@ -139,7 +137,7 @@ export function createPuzzleState(phases: Phase[]) {
 				unlockedSeen = completed.every(Boolean);
 			}
 		} catch {
-			// 
+			//
 		}
 
 		mounted = true;
@@ -149,12 +147,9 @@ export function createPuzzleState(phases: Phase[]) {
 		if (!mounted) return;
 
 		try {
-			localStorage.setItem(
-				STORAGE_KEY,
-				JSON.stringify(completed)
-			);
+			localStorage.setItem(STORAGE_KEY, JSON.stringify(completed));
 		} catch {
-			// 
+			//
 		}
 	}
 
