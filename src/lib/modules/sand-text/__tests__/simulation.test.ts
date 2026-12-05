@@ -95,17 +95,16 @@ describe('SandSimulation · particle cap', () => {
 		return { sim, peak, text: layout.targets.length, total: alive(sim) };
 	}
 
-	it('accumulates tens of thousands of grains when scrubbing without a cap', () => {
-		const { peak, text } = scrubbing(1e9);
-		expect(peak).toBeGreaterThan(text * 8);
-	});
-
-	it('keeps the total bounded with the default cap (35% of cells)', () => {
+	it('the default cap is 35% of the cells and the total never exceeds it', () => {
 		const { sim, total, peak } = scrubbing(undefined);
 		expect(sim.maxParticles).toBe(10500);
 		expect(total).toBeLessThanOrEqual(10500);
 		expect(peak).toBeLessThanOrEqual(10500);
-		expect(peak).toBeLessThan(scrubbing(1e9).peak / 2);
+	});
+
+	it('when dragging the slider the sand is reused: the total does not exceed the text size', () => {
+		const { peak, text } = scrubbing(1e9);
+		expect(peak).toBeLessThanOrEqual(text * 1.2);
 	});
 
 	it('respects an explicit cap, even if smaller than the text itself', () => {

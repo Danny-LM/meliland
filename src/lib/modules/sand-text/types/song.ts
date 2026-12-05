@@ -28,7 +28,7 @@ export interface ValidationIssue {
 
 export interface ResolvedSong {
 	version: number;
-	metadata: Required<SongMetadata>;
+	metadata: Required<Omit<SongMetadata, 'duration'>>;
 	syncMode: 'sequential' | 'synced';
 	loop: boolean;
 	fragments: ResolvedFragmentConfig[];
