@@ -82,7 +82,7 @@
 		</div>
 
 		<IconButton
-			label={liked ? 'Quitar de me gusta' : 'Me gusta'}
+			label={liked ? 'Remove from Liked Songs' : 'Like'}
 			pressed={liked}
 			onclick={onToggleLike}
 			class={liked ? 'text-(--gp-pink)! hover:brightness-110' : ''}
@@ -94,12 +94,12 @@
 	<!-- CONTROLS -->
 	<div class="flex min-w-0 flex-col-reverse gap-2 md:flex-col md:gap-1">
 		<div class="flex items-center justify-center gap-1 sm:gap-3">
-			<IconButton label="Volver al inicio" onclick={onRestart} disabled={!canSeek}>
+			<IconButton label="Restart" onclick={onRestart} disabled={!canSeek}>
 				<Icon name="skip-back" size={24} />
 			</IconButton>
 
 			<IconButton
-				label="Retroceder {stepSeconds} segundos"
+				label="Rewind {stepSeconds} seconds"
 				onclick={onStepBack}
 				disabled={!canSeek}
 			>
@@ -109,7 +109,7 @@
 			<button
 				type="button"
 				onclick={onTogglePlay}
-				aria-label={playing ? 'Pausar canción' : 'Reproducir canción'}
+				aria-label={playing ? 'Pause song' : 'Play song'}
 				aria-busy={buffering}
 				class="relative mx-1 flex h-16 w-16 shrink-0 cursor-pointer items-center justify-center rounded-full bg-(--gp-pink) text-(--gp-bg) shadow-(--gp-purple)/40 shadow-lg transition hover:scale-105 hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--gp-pink) active:scale-95 md:h-12 md:w-12"
 			>
@@ -124,7 +124,7 @@
 			</button>
 
 			<IconButton
-				label="Adelantar {stepSeconds} segundos"
+				label="Skip {stepSeconds} seconds"
 				onclick={onStepForward}
 				disabled={!canSeek}
 			>
@@ -164,7 +164,7 @@
 				class="flex items-center justify-center gap-1.5 text-center text-xs text-(--gp-pink)"
 			>
 				<Icon name="alert-circle" size={16} class="shrink-0" />
-				No se pudo cargar la canción. Revisa tu conexión e inténtalo otra vez.
+				Couldn't load the song. Check your connection and try again
 			</p>
 		{/if}
 	</div>
@@ -181,7 +181,7 @@
 				: 'border-(--gp-purple)/60 bg-(--gp-purple)/10'}"
 		>
 			<Icon name="mail" size={20} class="text-(--gp-pink)" />
-			Abrir carta
+			Open letter
 		</button>
 	</div>
 </div>

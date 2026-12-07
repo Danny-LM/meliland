@@ -6,12 +6,15 @@
 	let audioEl = $state<HTMLAudioElement | null>(null);
 
 	$effect(() => {
-		if (audioEl) {
-			globalAudio.init(audioEl);
-		}
+		const el = audioEl;
+		if (!el) return;
+
+		globalAudio.init(el);
+
+		return () => globalAudio.detach(el);
 	});
 </script>
 
-<audio bind:this={audioEl} src={globalAudio.currentTrack?.audioFile} loop preload="auto"></audio>
+<audio bind:this={audioEl} preload="auto"></audio>
 
 {@render children()}

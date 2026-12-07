@@ -24,7 +24,9 @@
 
 	const like = createLiked(() => config.id);
 
-	let syncMode = $derived(config.syncMode ?? 'sequential');
+	let audioFailed = $derived(audio.failed);
+	let syncMode = $derived(audioFailed ? 'sequential' : (config.syncMode ?? 'sequential'));
+	let sandPlaying = $derived(audio.playing || audioFailed);
 </script>
 
 <main
@@ -37,7 +39,7 @@
 			<SandText
 				song={config.song}
 				maxParticles={config.maxParticles}
-				playing={audio.playing}
+				playing={sandPlaying}
 				{syncMode}
 				currentTime={syncMode === 'synced' ? audio.currentTime : undefined}
 			/>
@@ -45,14 +47,14 @@
 			<p
 				class="pointer-events-none absolute inset-0 flex items-center justify-center gap-2 px-6 text-center text-sm text-(--gp-muted) motion-safe:animate-pulse"
 			>
-				Presiona
+				Press
 				<span
 					class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-(--gp-pink) text-(--gp-bg)"
 					aria-label="play"
 				>
 					<Icon name="play" size={16} />
 				</span>
-				para comenzar
+				to start
 			</p>
 		{/if}
 	</section>

@@ -133,7 +133,10 @@ class AudioState {
 			await el.play();
 		} catch (error) {
 			const aborted = error instanceof DOMException && error.name === 'AbortError';
-			if (!aborted) {
+
+			if (aborted) {
+				this.isPlaying = !el.paused;
+			} else {
 				this.isPlaying = false;
 				this.isBuffering = false;
 			}

@@ -70,8 +70,11 @@ describe('globalAudio', () => {
 		expect(globalAudio.isPlaying).toBe(false);
 	});
 
-	it('an AbortError (play interrupted by another load) does not turn off isPlaying', async () => {
-		audio.playImpl = () => Promise.reject(new DOMException('Interrupted', 'AbortError'));
+	it('an AbortError with the element already paused (reload paused it) turns off isPlaying', async () => {
+		audio.playImpl = () => {
+			audio.paused = true;
+			return Promise.reject(new DOMException('Interrupted', 'AbortError'));
+		};
 		globalAudio.setTrack(track('a'));
 		await Promise.resolve();
 		await Promise.resolve();
