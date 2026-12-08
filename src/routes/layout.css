@@ -1,1 +1,42 @@
 @import 'tailwindcss';
+
+@custom-variant short (@media (max-height: 520px));
+
+@theme static {
+	--color-sand-bg: #09090b;
+	--color-sand-surface: #131218;
+	--color-sand-pink: #ffb6d9;
+	--color-sand-purple: #683287;
+	--color-sand-text: #ffffff;
+	--color-sand-muted: #b7a9c2;
+	--color-sand-track: #4a3a57;
+	--color-sand-stage-top: #381e49;
+	--color-sand-stage-mid: #1b1023;
+
+	--color-meadow-cream: #fff6e3;
+	--color-meadow-ink: #2e2412;
+	--color-meadow-grass: #4e8b49;
+	--color-meadow-grass-light: #5fa05a;
+	--color-meadow-grass-dark: #3f7a3b;
+
+	--color-tulip-gold: #e8ad21;
+	--color-tulip-yellow: #f3ca32;
+	--color-tulip-light: #ffd751;
+	--color-leaf-light: #75ae61;
+	--color-leaf-dark: #4e8b49;
+	--color-stem: #74b269;
+
+	--color-seed-shell: #20130a;
+	--color-seed: #bd7b41;
+	--color-seed-shade: #a25f2a;
+
+	--color-paper: #f9f4e8;
+	--color-paper-edge: #e2d5c3;
+	--color-paper-frame: #f1e6d0;
+	--color-paper-line: #d8c3a5;
+	--color-paper-line-strong: #c2a983;
+	--color-paper-hover: #e8dcc7;
+	--color-paper-ink: #4a3b32;
+	--color-paper-title: #5c4033;
+	--color-paper-muted: #8b7355;
+}

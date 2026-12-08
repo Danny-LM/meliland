@@ -3,7 +3,7 @@
 	import { goto } from '$app/navigation';
 	import Loader from '$lib/components/Loader.svelte';
 	import { fade, scale } from 'svelte/transition';
-	import TulipMini from '$lib/components/flowers/TulipMini.svelte';
+	import TulipMini from '$lib/modules/flowers/ui/TulipMini.svelte';
 	import favicon from '$lib/assets/favicon.svg';
 
 	let isLoading = $state(false);

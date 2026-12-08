@@ -1,13 +1,8 @@
 export function isUnlocked(day: number, today: Date = new Date()): boolean {
-	return today.getDay() >= day;
+	return today.getDate() >= day;
 }
 
-export function monthsElapsed(startDate: Date, countDay: number, today: Date = new Date()): number {
-	let count =
-		(today.getFullYear() - startDate.getFullYear()) * 12 +
-		(today.getMonth() - startDate.getMonth());
-
-	if (today.getDate() < countDay) count--;
-
-	return Math.max(0, count);
-}
+/**
+ * @deprecated Now lives in the flowers module. Kept as a re-export to avoid breaking existing imports.
+ */
+export { monthsElapsed } from '$lib/modules/flowers/domain/months';
